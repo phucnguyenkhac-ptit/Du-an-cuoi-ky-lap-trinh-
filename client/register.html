@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký tài khoản | Vị Quê Restaurant</title>
+</head>
+<body>
+  <main>
+    <a href="/">Về trang chủ Vị Quê</a>
+    <h1>Đăng ký tài khoản khách hàng</h1>
+
+    <form id="register-form">
+      <p>
+        <label for="name">Họ và tên</label><br>
+        <input id="name" name="name" type="text"
+               autocomplete="name" maxlength="100" required>
+      </p>
+
+      <p>
+        <label for="email">Email</label><br>
+        <input id="email" name="email" type="email"
+               autocomplete="email" required>
+      </p>
+
+      <p>
+        <label for="password">Mật khẩu (15–128 ký tự)</label><br>
+        <input id="password" name="password" type="password"
+               autocomplete="new-password" minlength="15" maxlength="128" required>
+      </p>
+
+      <button type="submit">Đăng ký</button>
+    </form>
+
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById("register-form");
+    const message = document.getElementById("message");
+    const button = form.querySelector("button");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      button.disabled = true;
+      message.textContent = "Đang đăng ký…";
+
+      try {
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: form.elements.namedItem("name").value.trim(),
+            email: form.elements.namedItem("email").value.trim(),
+            password: form.elements.namedItem("password").value
+          })
+        });
+
+        const data = await response.json();
+        message.textContent = data.message;
+
+        if (response.ok) {
+          form.reset();
+        }
+      } catch {
+        message.textContent = "Chưa nhận được phản hồi từ API. Hãy kiểm tra máy chủ rồi thử lại.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

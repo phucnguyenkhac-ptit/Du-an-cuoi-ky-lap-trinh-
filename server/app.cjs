@@ -1,0 +1,156 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const path = require("node:path");
+const argon2 = require("argon2");
+const User = require("./models/User.cjs");
+const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
+
+process.loadEnvFile(path.join(__dirname, ".env"));
+
+const app = express();
+const port = 3000;
+const mongoUri = "mongodb://127.0.0.1:27020/vi_que";
+app.use(session({
+  name: "vi_que.sid",
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: mongoUri,
+    collectionName: "sessions"
+  }),
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 8 * 60 * 60 * 1000
+  }
+}));
+
+app.get("/api/health", (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
+
+  res.status(connected ? 200 : 503).json({
+    api: "Vị Quê",
+    mongodb: connected ? "Đã kết nối" : "Chưa kết nối"
+  });
+});
+app.post("/api/auth/register", express.json(), async (req, res) => {
+  const { name, email, password } = req.body ?? {};
+
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+    return res.status(400).json({ message: "Tên phải có từ 1 đến 100 ký tự." });
+  }
+
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).json({ message: "Email không hợp lệ." });
+  }
+
+  if (typeof password !== "string" || password.length < 15 || password.length > 128) {
+    return res.status(400).json({ message: "Mật khẩu phải có từ 15 đến 128 ký tự." });
+  }
+
+  try {
+    const passwordHash = await argon2.hash(password);
+    const user = await User.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      passwordHash,
+      role: "customer"
+    });
+
+    return res.status(201).json({
+      message: "Đăng ký thành công.",
+      user: { id: user.id, name: user.name, email: user.email, role: user.role }
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "Email đã được đăng ký." });
+    }
+
+    console.error("Lỗi đăng ký:", error.message);
+    return res.status(500).json({ message: "Không thể đăng ký tài khoản lúc này." });
+  }
+});
+app.post("/api/auth/login", express.json(), async (req, res) => {
+  const { email, password } = req.body ?? {};
+
+  if (typeof email !== "string" || !email.trim() ||
+      typeof password !== "string" || !password || password.length > 128) {
+    return res.status(400).json({ message: "Vui lòng kiểm tra email và mật khẩu." });
+  }
+
+  try {
+    const user = await User.findOne({
+      email: email.trim().toLowerCase()
+    }).select("+passwordHash");
+
+    if (!user || !(await argon2.verify(user.passwordHash, password))) {
+      return res.status(401).json({ message: "Email hoặc mật khẩu không đúng." });
+    }
+
+    req.session.regenerate((error) => {
+      if (error) {
+        return res.status(500).json({ message: "Không thể tạo phiên đăng nhập." });
+      }
+
+      req.session.userId = user.id;
+
+      req.session.save((error) => {
+        if (error) {
+          return res.status(500).json({ message: "Không thể lưu phiên đăng nhập." });
+        }
+
+        return res.status(200).json({
+          message: "Đăng nhập thành công.",
+          user: { id: user.id, name: user.name, email: user.email, role: user.role }
+        });
+      });
+    });
+  } catch (error) {
+    console.error("Lỗi đăng nhập:", error.message);
+    return res.status(500).json({ message: "Không thể đăng nhập lúc này." });
+  }
+});
+app.get("/api/auth/me", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Bạn chưa đăng nhập." });
+  }
+
+  try {
+    const user = await User.findById(req.session.userId).select("name email role");
+
+    if (!user) {
+      return res.status(401).json({ message: "Tài khoản không còn tồn tại." });
+    }
+
+    return res.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    console.error("Lỗi kiểm tra phiên đăng nhập:", error.message);
+    return res.status(500).json({ message: "Không thể kiểm tra phiên đăng nhập." });
+  }
+});
+app.use(express.static(path.join(__dirname, "..", "client")));
+async function start() {
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+  await User.init();
+  console.log("Đã kết nối MongoDB.");
+
+  app.listen(port, "127.0.0.1", () => {
+    console.log(`Mở http://127.0.0.1:${port}/api/health để kiểm tra.`);
+  });
+}
+
+start().catch((error) => {
+  console.error("Không thể khởi động API:", error.message);
+  process.exit(1);
+});
