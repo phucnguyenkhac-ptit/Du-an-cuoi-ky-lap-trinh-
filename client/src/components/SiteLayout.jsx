@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 import DemoAccountBar from "./DemoAccountBar.jsx"
 import { useDemoSession } from "../store/demoSession.temp.js"
+import { useCart } from "../store/cartStore.js"
 import "../styles/site-layout.css"
 
 // Khung chung cho các trang của TV4: thanh trên cùng, thanh điều hướng, banner, chân trang
@@ -64,6 +65,7 @@ export default function SiteLayout({ title, bannerImage = "/images/bannermenu.jp
   const navRef = useRef(null)
   const heights = useHeaderHeights(topBarRef, navRef)
   const account = useDemoSession(state => state.account)
+  const cartCount = useCart(state => state.items.reduce((sum, line) => sum + line.quantity, 0))
 
   useEffect(() => {
     const oldTitle = document.title
@@ -97,7 +99,9 @@ export default function SiteLayout({ title, bannerImage = "/images/bannermenu.jp
         </div>
         <nav className="navbar">
           {NAV_LINKS.map(link => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={activeClass}>{link.label}</NavLink>
+            <NavLink key={link.to} to={link.to} end={link.end} className={activeClass}>
+              {link.label}{link.to === "/gio-hang" && cartCount > 0 ? ` (${cartCount})` : ""}
+            </NavLink>
           ))}
           {account?.role === "customer" && <NavLink to="/lich-su" className={activeClass}>Lịch sử</NavLink>}
           {account?.role === "admin" && <NavLink to="/quan-ly/pickup" className={activeClass}>Quản lý pickup</NavLink>}

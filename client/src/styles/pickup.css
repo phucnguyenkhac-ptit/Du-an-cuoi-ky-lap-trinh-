@@ -1,0 +1,261 @@
+/* Style nội dung các trang pickup của TV4 (giỏ hàng, checkout, lịch sử, quản lý).
+   Mọi class bắt đầu bằng pk- và nằm trong .site-layout để không trùng với .btn, .state, .toast...
+   trong menu.css của bạn làm menu. */
+
+/* ===== Nút ===== */
+.site-layout .pk-btn {
+    display: inline-block;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    padding: 11px 26px;
+    border: 1.5px solid var(--gold-btn);
+    background: transparent;
+    color: var(--gold-dark);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.2s;
+}
+
+.site-layout .pk-btn:hover:not(:disabled) {
+    background: var(--gold-btn);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.site-layout .pk-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.site-layout .pk-btn:focus-visible,
+.site-layout .pk-qty input:focus-visible,
+.site-layout .pk-qty button:focus-visible {
+    outline: 3px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.site-layout .pk-btn--solid {
+    background: var(--gold-btn);
+    color: #fff;
+}
+
+.site-layout .pk-btn--solid:hover:not(:disabled) {
+    background: var(--gold-dark);
+    border-color: var(--gold-dark);
+}
+
+.site-layout .pk-btn--ghost {
+    border-color: transparent;
+    color: var(--text-muted);
+    letter-spacing: 0;
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+.site-layout .pk-btn--ghost:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-dark);
+    transform: none;
+}
+
+.site-layout .pk-btn--danger {
+    border-color: #b3261e;
+    color: #b3261e;
+}
+
+.site-layout .pk-btn--danger:hover:not(:disabled) {
+    background: #b3261e;
+    color: #fff;
+}
+
+.site-layout .pk-btn--sm {
+    padding: 6px 14px;
+    font-size: 15px;
+    letter-spacing: 0;
+}
+
+/* Chỉ dành cho trình đọc màn hình */
+.site-layout .pk-sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ===== Giỏ trống ===== */
+.site-layout .pk-empty {
+    text-align: center;
+    padding: 48px 0 24px;
+}
+
+.site-layout .pk-empty p {
+    font-size: 21px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+/* ===== Bảng món trong giỏ ===== */
+.site-layout .pk-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.site-layout .pk-table th,
+.site-layout .pk-table td {
+    padding: 14px 16px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+.site-layout .pk-table th {
+    background: var(--cream);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.site-layout .pk-table tbody tr:last-child td { border-bottom: none; }
+
+.site-layout .pk-table .pk-num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.site-layout .pk-table .pk-strong { font-weight: 700; }
+
+.site-layout .pk-table .pk-actions { text-align: right; }
+
+.site-layout .pk-name a {
+    color: var(--text-dark);
+    font-size: 20px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-layout .pk-name a:hover { color: var(--gold-dark); text-decoration: underline; }
+
+/* Ô số lượng */
+.site-layout .pk-qty {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--gold-btn);
+    background: #fff;
+}
+
+.site-layout .pk-qty button {
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    width: 38px;
+    border: none;
+    background: var(--cream);
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.site-layout .pk-qty button:hover:not(:disabled) { background: var(--gold); color: #fff; }
+
+.site-layout .pk-qty button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.site-layout .pk-qty input {
+    font: inherit;
+    font-variant-numeric: lining-nums tabular-nums;
+    width: 48px;
+    padding: 6px 4px;
+    border: none;
+    border-inline: 1px solid var(--gold-btn);
+    background: #fff;
+    color: var(--text-dark);
+    text-align: center;
+}
+
+/* ===== Tổng tạm tính ===== */
+.site-layout .pk-summary {
+    margin-top: 24px;
+    margin-left: auto;
+    max-width: 440px;
+    padding: 20px 24px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.site-layout .pk-summary__line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    font-size: 20px;
+}
+
+.site-layout .pk-summary__line strong {
+    font-size: 26px;
+    color: var(--green-dark);
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.site-layout .pk-summary__hint {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.site-layout .pk-summary__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+/* Màn hình hẹp: mỗi món thành một thẻ, nhãn cột hiện bên trái từng dòng */
+@media (max-width: 640px) {
+    .site-layout .pk-table,
+    .site-layout .pk-table tbody,
+    .site-layout .pk-table tr,
+    .site-layout .pk-table td { display: block; width: 100%; }
+
+    .site-layout .pk-table { border: none; background: transparent; }
+
+    .site-layout .pk-table thead { display: none; }
+
+    .site-layout .pk-table tr {
+        background: #fff;
+        border: 1px solid rgba(0,0,0,0.1);
+        margin-bottom: 14px;
+        padding: 6px 0;
+    }
+
+    .site-layout .pk-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 16px;
+        border-bottom: none;
+        text-align: right;
+    }
+
+    .site-layout .pk-table td[data-label]::before {
+        content: attr(data-label);
+        color: var(--text-muted);
+        font-size: 16px;
+        font-weight: 400;
+        text-align: left;
+    }
+
+    .site-layout .pk-table td.pk-name::before { content: none; }
+
+    .site-layout .pk-table td.pk-actions { justify-content: flex-end; }
+
+    .site-layout .pk-summary { max-width: none; }
+}

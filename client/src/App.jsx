@@ -4,6 +4,7 @@ import MenuDetailPage from "./pages/MenuDetailPage"
 import AdminMenuPage from "./pages/AdminMenuPage"
 import AboutPage from "./pages/AboutPage"
 import CartPage from "./pages/CartPage"
+import { useCart } from "./store/cartStore"
 
 // Các trang có header riêng nên không hiện thanh điều hướng tạm
 const OWN_HEADER_PATHS = ["/gioi-thieu", "/gio-hang"]
@@ -13,6 +14,7 @@ const OWN_HEADER_PATHS = ["/gioi-thieu", "/gio-hang"]
 export default function App() {
   const { pathname } = useLocation()
   const showTempNav = !OWN_HEADER_PATHS.includes(pathname)
+  const cartCount = useCart(state => state.items.reduce((sum, line) => sum + line.quantity, 0))
 
   return (
     <>
@@ -21,7 +23,7 @@ export default function App() {
           <Link to="/thuc-don">Thực đơn</Link>
           <Link to="/gioi-thieu">Giới thiệu</Link>
           <Link to="/quan-ly/thuc-don">Quản lý thực đơn</Link>
-          <Link to="/gio-hang">Giỏ hàng</Link>
+          <Link to="/gio-hang">Giỏ hàng{cartCount > 0 ? ` (${cartCount})` : ""}</Link>
         </nav>
       )}
       <Routes>
