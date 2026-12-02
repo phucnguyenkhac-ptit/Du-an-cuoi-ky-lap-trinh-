@@ -1,18 +1,130 @@
 <!DOCTYPE html>
 <html lang="vi">
+<link rel="stylesheet" href="/index.css">
+
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 5%;
+    background: var(--green-nav);
+    color: var(--cream);
+  }
+
+  .admin-header a {
+    color: inherit;
+  }
+
+  .admin-header img {
+    display: block;
+    width: auto;
+    height: 52px;
+  }
+
+  .admin-main {
+    flex: 1;
+    padding: 40px 5%;
+    color: var(--green-dark);
+  }
+</style>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản lý | Vị Quê Restaurant</title>
 </head>
-<body>
-  <header>
-    <a href="/">Về trang chủ Vị Quê</a>
-  </header>
 
-  <main>
+<body>
+    <header class="admin-header">
+        <a href="/" aria-label="Trang chủ Vị Quê">
+            <img src="/images/logo-vi-que.svg" alt="Vị Quê Restaurant">
+        </a>
+        <a href="/">Về trang chủ Vị Quê</a>
+    </header>
+
+  <main class="admin-main">
     <h1>Quản lý nhà hàng Vị Quê</h1>
-    <p>Bạn đã đăng nhập bằng tài khoản quản lý.</p>
+    <p id="admin-greeting" role="status">Đang tải thông tin tài khoản…</p>
   </main>
+  <footer class ="footer">
+        <div class="footer-top">
+            <div class="footer-contact">
+                <p><strong>Hotline:</strong> <a href="tel:0896415313" class="contact-button">+084896415313</a></p>
+                <p>Email: viquerestaurant@gmail.com</p>
+            </div>
+
+            <div class="footer-hour">
+                <p><strong>Opening Hours</strong></p>
+                <p>10:30am - 10pm, Monday - Sunday</p>
+            </div>
+
+            <div class="footer-address">
+                <p><strong>Address</strong></p>
+                <p>Hang Trong, Hoan Kiem, Ha Noi, Viet Nam</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="footer-middle">
+            <div class="copyright">
+                <p>&copy; 2026 Vị Quê Restaurant </p>
+            </div>
+
+            <div class="social-media">
+                <a href="https://www.facebook.com/share/18QTEhTKpm/" target="_blank">Facebook</a>
+                <a href="https://www.instagram.com/kh.phuc/" target="_blank">Instagram</a>
+                <a href="https://www.tiktok.com/@khacphuc_03?lang=vi-VN" target="_blank">Tiktok</a>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="footer-bottom">
+            <h4>CÔNG TY CỔ PHẦN HA NOI CHEF</h4>
+            <ul class="plus-list">
+                <li>Địa chỉ văn phòng: Số 1, Phố Hàng Trống, Quận Hoàn Kiếm, Hà Nội</li>
+                <li>Số Giấy CNĐKDN: 0110694907, đăng ký lần đầu ngày 23/04/2023. Nơi cấp: Sở Kế hoạch và Đầu tư Thành phố Hà Nội - Phòng Đăng ký Kinh doanh</li>
+                <li>
+                    <strong>Thông tin liên hệ:</strong><br>
+                    <strong>Điện Thoại</strong>
+                    <a href="tel:0896415313" class="contact-button">+084896415313</a><br>
+                    <strong>Email</strong>
+                    <a href="mailto:viquerestaurant@gmail.com" class="contact-button">viquerestaurant@gmail.com</a>
+                </li>
+            </ul>
+    </footer>
+    <script>
+        async function showAdminGreeting() {
+            const greeting = document.getElementById("admin-greeting");
+
+            try {
+                const response = await fetch("/api/auth/me");
+
+                if (response.status === 401) {
+                    window.location.replace("/login.html");
+                    return;
+                }
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const { user } = await response.json();
+            greeting.textContent = `Xin chào, ${user.name}!`;
+          } catch {
+            greeting.textContent = "Chưa tải được tên tài khoản. Vui lòng tải lại trang.";
+          }
+        }
+
+        showAdminGreeting();
+    </script>
 </body>
 </html>
