@@ -8,10 +8,11 @@ import "../styles/site-layout.css"
 // Khung chung cho các trang của TV4: thanh trên cùng, thanh điều hướng, banner, chân trang
 // và nút lên đầu trang, chuyển từ menu.html, menu.css, menu.js của nguyên mẫu.
 // Dùng: <SiteLayout title="Giỏ hàng"> ...nội dung trang... </SiteLayout>
-// Ba tùy chọn thêm, trang nào không truyền thì giữ nguyên như cũ:
+// Bốn tùy chọn thêm, trang nào không truyền thì giữ nguyên như cũ:
 // - banner: phần banner riêng của trang, thay cho banner mặc định (ảnh và tiêu đề)
 // - className: class gắn thêm vào khung ngoài cùng để trang tự chỉnh bố cục
 // - showDemoBar: đặt false để ẩn khung chọn tài khoản demo
+// - contentTag: thẻ bọc nội dung, mặc định "main". Đặt "div" khi trang con đã tự có thẻ <main>
 
 const NAV_LINKS = [
   { to: "/", label: "Trang chủ", end: true },
@@ -69,6 +70,7 @@ export default function SiteLayout({
   banner,
   className = "",
   showDemoBar = true,
+  contentTag: Content = "main",
   children
 }) {
   const { scrolled, showTop } = useScrollState()
@@ -116,6 +118,7 @@ export default function SiteLayout({
           ))}
           {account?.role === "customer" && <NavLink to="/lich-su" className={activeClass}>Lịch sử</NavLink>}
           {account?.role === "admin" && <NavLink to="/quan-ly/pickup" className={activeClass}>Quản lý pickup</NavLink>}
+          {account?.role === "admin" && <NavLink to="/quan-ly/thuc-don" className={activeClass}>Quản lý thực đơn</NavLink>}
           <Link to="/dat-ban" className="btn-reserve">Đặt Bàn</Link>
         </nav>
       </header>
@@ -127,10 +130,10 @@ export default function SiteLayout({
         </section>
       )}
 
-      <main className="page-content">
+      <Content className="page-content">
         {showDemoBar && <DemoAccountBar />}
         {children}
-      </main>
+      </Content>
 
       {/* Chân trang */}
       <footer className="footer">

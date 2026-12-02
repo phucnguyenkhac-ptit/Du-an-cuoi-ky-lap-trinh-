@@ -1,0 +1,123 @@
+/* Gam màu và chữ của khung chung cho các trang thực đơn của TV2 (Bước 20).
+   File này KHÔNG sửa menu.css. Nó chỉ có tác dụng khi trang thực đơn nằm trong <MenuLayout>
+   (khung ngoài có class mn-page): đổi giá trị các biến màu mà menu.css đã khai báo sẵn,
+   và chỉnh cỡ chữ, khoảng cách cho hợp với phông chữ của khung chung. */
+
+/* ===== Vùng nội dung: giữ bề rộng 1200px như menu.css ===== */
+.site-layout.mn-page .page-content {
+    max-width: 1232px;
+    padding: 36px 16px 72px;
+}
+
+/* ===== Đổi biến màu của menu.css: nâu đỏ thành xanh đậm, nền riêng thành nền kem của khung chung ===== */
+.site-layout.mn-page .menu-page {
+    --c-primary: #1f5c4a;
+    --c-primary-dark: #174536;
+    --c-bg: transparent;
+    --c-text: #2c2c2c;
+    --c-muted: #6b6b6b;
+    --c-line: #e4d8c4;
+
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    font-variant-numeric: lining-nums;   /* chữ số thẳng hàng, dễ đọc giá tiền */
+}
+
+/* ===== Đầu trang danh sách ===== */
+.site-layout.mn-page .menu-page__head { margin-bottom: 28px; }
+
+/* Banner đã có tiêu đề "Thực đơn" nên ẩn tiêu đề lặp lại trong trang */
+.site-layout.mn-page .menu-page__head h1 { display: none; }
+
+.site-layout.mn-page .menu-page__head p {
+    font-size: 22px;
+    font-style: italic;
+}
+
+/* ===== Ô tìm kiếm và các nhãn lọc ===== */
+.site-layout.mn-page .menu-search { border-color: var(--gold-btn); }
+
+.site-layout.mn-page .chip {
+    border-color: var(--gold-btn);
+    color: var(--text-dark);
+    transition: background 0.2s, color 0.2s;
+}
+
+.site-layout.mn-page .chip:hover { background: var(--cream); }
+
+.site-layout.mn-page .chip--on,
+.site-layout.mn-page .chip--on:hover {
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+    color: #fff;
+}
+
+.site-layout.mn-page .chips__label,
+.site-layout.mn-page .chips--region .chip { font-size: 16px; }
+
+.site-layout.mn-page .state { font-size: 19px; }
+
+/* ===== Tiêu đề từng miền ===== */
+.site-layout.mn-page .menu-region__title {
+    margin: 0 0 14px;
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.site-layout.mn-page .menu-region__title span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+}
+
+/* ===== Thẻ món ===== */
+.site-layout.mn-page .menu-card__name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.site-layout.mn-page .menu-card__price { font-size: 19px; }
+
+.site-layout.mn-page .btn { font-weight: 600; }
+
+.site-layout.mn-page .badge { font-size: 14px; }
+
+.site-layout.mn-page .toast { background: var(--green-nav); }
+
+/* ===== Trang chi tiết món =====
+   Khung chung đặt margin của tiêu đề và đoạn văn về 0, nên phải khai báo lại khoảng cách ở đây. */
+.site-layout.mn-page .menu-page > p { margin: 0 0 16px; }
+
+.site-layout.mn-page .detail__info h1 {
+    margin: 0 0 4px;
+    font-size: 44px;
+    line-height: 1.15;
+}
+
+.site-layout.mn-page .detail__info p { margin: 0 0 12px; }
+
+.site-layout.mn-page .detail__info .detail__meta { margin: 0 0 8px; }
+
+.site-layout.mn-page .detail__info .detail__price {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.site-layout.mn-page .detail__info h2 {
+    margin: 20px 0 8px;
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+.site-layout.mn-page .tags li { font-size: 16px; }
+
+.site-layout.mn-page .allergen { margin-top: 16px; }
+
+.site-layout.mn-page .allergen h2 { margin-top: 10px; }
+
+.site-layout.mn-page .allergen p { margin: 0; }
+
+.site-layout.mn-page .detail__info > .btn { margin-top: 20px; }

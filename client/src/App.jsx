@@ -7,17 +7,18 @@ import CartPage from "./pages/CartPage"
 import HistoryPage from "./pages/HistoryPage"
 import ManagerPickupPage from "./pages/ManagerPickupPage"
 import ContactPage from "./pages/ContactPage"
+import MenuLayout from "./components/MenuLayout"
 import CartSync from "./components/CartSync"
 import { useCart } from "./store/cartStore"
 
-// Các trang có header riêng nên không hiện thanh điều hướng tạm
-const OWN_HEADER_PATHS = ["/gioi-thieu", "/gio-hang", "/lich-su", "/quan-ly/pickup", "/lien-he"]
+// Chỉ trang quản lý thực đơn còn dùng thanh điều hướng tạm; các trang khác đều đã có header riêng
+const TEMP_NAV_PATHS = ["/quan-ly/thuc-don"]
 
 // SÂN THỬ của TV2. Khi ghép vào repo nhóm, chỉ lấy 4 dòng <Route> bên dưới
 // (và 4 dòng import) thêm vào App.jsx của nhóm, không copy cả file này.
 export default function App() {
   const { pathname } = useLocation()
-  const showTempNav = !OWN_HEADER_PATHS.includes(pathname)
+  const showTempNav = TEMP_NAV_PATHS.includes(pathname)
   const cartCount = useCart(state => state.items.reduce((sum, line) => sum + line.quantity, 0))
 
   return (
@@ -33,8 +34,12 @@ export default function App() {
         </nav>
       )}
       <Routes>
-        <Route path="/thuc-don" element={<MenuPage />} />
-        <Route path="/thuc-don/:id" element={<MenuDetailPage />} />
+        {/* Trang thực đơn của TV2, đặt trong khung chung (thanh điều hướng, banner, chân trang) */}
+        <Route element={<MenuLayout />}>
+          <Route path="/thuc-don" element={<MenuPage />} />
+          <Route path="/thuc-don/:id" element={<MenuDetailPage />} />
+          <Route path="*" element={<MenuPage />} />
+        </Route>
         <Route path="/gioi-thieu" element={<AboutPage />} />
         <Route path="/quan-ly/thuc-don" element={<AdminMenuPage />} />   {/* sau này bọc ProtectedRoute của TV1 */}
         {/* Các trang của TV4 */}
@@ -42,7 +47,6 @@ export default function App() {
         <Route path="/lich-su" element={<HistoryPage />} />
         <Route path="/quan-ly/pickup" element={<ManagerPickupPage />} />   {/* sau này bọc ProtectedRoute của TV1 */}
         <Route path="/lien-he" element={<ContactPage />} />
-        <Route path="*" element={<MenuPage />} />
       </Routes>
     </>
   )
