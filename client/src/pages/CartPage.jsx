@@ -93,21 +93,23 @@ export default function CartPage() {
   const removeItem = useCart(state => state.removeItem)
   const clear = useCart(state => state.clear)
   const account = useDemoSession(state => state.account)
-  const [placed, setPlaced] = useState(null)   // đơn vừa đặt xong
+  const [placed, setPlaced] = useState(null)   // { order, token }: đơn vừa đặt xong và tài khoản đã đặt
 
   const isCustomer = account?.role === "customer"
   const subtotal = items.reduce((sum, row) => sum + row.price * row.quantity, 0)
   const count = items.reduce((sum, row) => sum + row.quantity, 0)
   const hasUnavailable = items.some(row => row.available === false)
+  // Chỉ hiện màn hình "đặt thành công" cho đúng tài khoản vừa đặt, không hiện khi đã đổi sang tài khoản khác
+  const placedOrder = placed && placed.token === account?.token ? placed.order : null
 
   function clearAll() {
     if (window.confirm("Xóa toàn bộ món trong giỏ?")) clear()
   }
 
-  if (placed && items.length === 0) {
+  if (placedOrder && items.length === 0) {
     return (
       <SiteLayout title="Giỏ hàng">
-        <OrderPlaced order={placed} onClose={() => setPlaced(null)} />
+        <OrderPlaced order={placedOrder} onClose={() => setPlaced(null)} />
       </SiteLayout>
     )
   }
@@ -176,7 +178,9 @@ export default function CartPage() {
       <div className="pk-checkout">
         <div className="pk-checkout__form">
           {isCustomer ? (
-            <CheckoutForm accountLabel={account.label} subtotal={subtotal} blocked={hasUnavailable} onPlaced={setPlaced} />
+            // key theo tài khoản: đổi tài khoản thì form được tạo lại, không giữ số điện thoại và ghi chú của người trước
+            <CheckoutForm key={account.token} accountLabel={account.label} subtotal={subtotal} blocked={hasUnavailable}
+                          onPlaced={order => setPlaced({ order, token: account.token })} />
           ) : (
             <p className="pk-notice pk-notice--info">
               {account
