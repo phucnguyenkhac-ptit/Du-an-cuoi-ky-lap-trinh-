@@ -20,6 +20,10 @@ router.delete("/orders/drafts/:id", h(c.deleteDraft))
 // Checkout: đổi nháp thành đơn chờ xác nhận
 router.post("/orders/drafts/:id/submit", h(c.submitDraft))
 
+// Lịch sử và hủy đơn của khách
+router.get("/orders/me", h(c.listMyOrders))
+router.patch("/orders/:id/cancel", h(c.cancelMyOrder))
+
 // Phải đặt cuối: lỗi của các đường dẫn pickup trả theo dạng { error: { code, message } }
 router.use(apiErrorHandler)
 

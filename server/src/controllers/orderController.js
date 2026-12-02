@@ -195,3 +195,29 @@ export const submitDraft = async (req, res) => {
   if (!order) throw new ApiError(409, "DRAFT_CHANGED", "Giỏ đã thay đổi. Hãy tải lại đơn.")
   res.json({ data: presentOrder(order) })
 }
+
+// 6. GET /orders/me : lịch sử đơn đã gửi của khách (không gồm nháp), đơn hẹn gần nhất lên đầu
+export const listMyOrders = async (req, res) => {
+  const orders = await Order.find({ userId: req.user._id, status: { $ne: "draft" } })
+    .sort({ pickupAt: -1, _id: -1 })
+    .limit(100)
+  res.json({ data: orders.map(presentOrder) })
+}
+
+// 7. PATCH /orders/:id/cancel : khách hủy đơn khi còn chờ xác nhận (pending)
+export const cancelMyOrder = async (req, res) => {
+  checkId(req.params.id)
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, userId: req.user._id, status: "pending" },   // đúng chủ và còn chờ xác nhận
+    { $set: { status: "canceled" }, $inc: { __v: 1 } },
+    { returnDocument: "after", runValidators: true }
+  )
+  if (!order) {
+    // Đơn của khách nhưng đã qua bước chờ xác nhận → 409. Không có, của người khác, hoặc là nháp → 404.
+    const exists = await Order.exists({ _id: req.params.id, userId: req.user._id, status: { $ne: "draft" } })
+    if (exists)
+      throw new ApiError(409, "CANNOT_CANCEL", "Đơn đã được nhà hàng xử lý hoặc đã hủy nên không hủy được nữa")
+    throw new ApiError(404, "ORDER_NOT_FOUND", "Không tìm thấy đơn")
+  }
+  res.json({ data: presentOrder(order) })
+}
