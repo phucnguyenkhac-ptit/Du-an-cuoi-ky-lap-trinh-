@@ -8,6 +8,10 @@ import "../styles/site-layout.css"
 // Khung chung cho các trang của TV4: thanh trên cùng, thanh điều hướng, banner, chân trang
 // và nút lên đầu trang, chuyển từ menu.html, menu.css, menu.js của nguyên mẫu.
 // Dùng: <SiteLayout title="Giỏ hàng"> ...nội dung trang... </SiteLayout>
+// Ba tùy chọn thêm, trang nào không truyền thì giữ nguyên như cũ:
+// - banner: phần banner riêng của trang, thay cho banner mặc định (ảnh và tiêu đề)
+// - className: class gắn thêm vào khung ngoài cùng để trang tự chỉnh bố cục
+// - showDemoBar: đặt false để ẩn khung chọn tài khoản demo
 
 const NAV_LINKS = [
   { to: "/", label: "Trang chủ", end: true },
@@ -59,7 +63,14 @@ function useHeaderHeights(topBarRef, navRef) {
   return heights
 }
 
-export default function SiteLayout({ title, bannerImage = "/images/bannermenu.jpg", children }) {
+export default function SiteLayout({
+  title,
+  bannerImage = "/images/bannermenu.jpg",
+  banner,
+  className = "",
+  showDemoBar = true,
+  children
+}) {
   const { scrolled, showTop } = useScrollState()
   const topBarRef = useRef(null)
   const navRef = useRef(null)
@@ -78,7 +89,7 @@ export default function SiteLayout({ title, bannerImage = "/images/bannermenu.jp
   }, [title])
 
   return (
-    <div className="site-layout" style={{ "--header-h": `${heights.topBar + heights.nav}px` }}>
+    <div className={`site-layout${className ? ` ${className}` : ""}`} style={{ "--header-h": `${heights.topBar + heights.nav}px` }}>
       {/* Thanh trên cùng */}
       <div ref={topBarRef} className={`top-bar${scrolled ? " hidden" : ""}`}>
         <div className="top-bar-left">
@@ -109,13 +120,15 @@ export default function SiteLayout({ title, bannerImage = "/images/bannermenu.jp
         </nav>
       </header>
 
-      <section className="page-banner">
-        <img src={bannerImage} alt="" />
-        <h1>{title}</h1>
-      </section>
+      {banner ?? (
+        <section className="page-banner">
+          <img src={bannerImage} alt="" />
+          <h1>{title}</h1>
+        </section>
+      )}
 
       <main className="page-content">
-        <DemoAccountBar />
+        {showDemoBar && <DemoAccountBar />}
         {children}
       </main>
 

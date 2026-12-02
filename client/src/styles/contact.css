@@ -1,0 +1,394 @@
+/* Trang Liên hệ (Bước 17), chuyển từ contact.html, contact.css và contact.js của nguyên mẫu.
+   Class riêng của trang đều bắt đầu bằng ct- và nằm trong .site-layout nên không ảnh hưởng trang khác.
+   Riêng màn hình chờ .ct-loader nằm ngoài khung vì nó phải phủ lên cả thanh điều hướng. */
+
+.site-layout.ct-page { --ct-shadow: 0 8px 32px rgba(0,0,0,0.10); }
+
+/* ===== Banner cao hết màn hình ===== */
+.site-layout .ct-banner {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--green-nav);
+}
+
+/* Ảnh banner mờ dần khi tải xong (mục 6 trong contact.js) */
+.site-layout .ct-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.site-layout .ct-banner img.ct-banner__img--loaded { opacity: 1; }
+
+.site-layout .ct-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.42);
+    z-index: 1;
+}
+
+/* --header-h là chiều cao thanh trên cùng cộng thanh điều hướng, do SiteLayout.jsx đo.
+   max() giữ cho chữ không chui xuống dưới thanh điều hướng khi màn hình thấp. */
+.site-layout .ct-banner__text {
+    position: absolute;
+    top: max(30%, calc(var(--header-h, 110px) + 16px));
+    left: 0;
+    width: 100%;
+    padding: 0 5%;
+    text-align: center;
+    color: var(--text-light);
+    z-index: 2;
+}
+
+.site-layout .ct-banner__text h1 {
+    font-size: clamp(42px, 7vw, 72px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 4px;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.55);
+    margin-bottom: 18px;
+    overflow-wrap: break-word;
+}
+
+.site-layout .ct-banner__text h1::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 16px auto 0;
+}
+
+.site-layout .ct-banner__text p {
+    font-size: 18px;
+    line-height: 1.7;
+    opacity: 0.9;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+/* ===== Vùng nội dung đè lên mép dưới banner ===== */
+.site-layout.ct-page .page-content {
+    width: 88%;
+    max-width: 1100px;
+    margin: -100px auto 0;
+    padding: 0 0 72px;
+    position: relative;
+    z-index: 2;
+}
+
+.site-layout .ct-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+/* ===== Hai khung thông tin ===== */
+.site-layout .ct-card,
+.site-layout .ct-formbox {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: var(--ct-shadow);
+    border-top: 3px solid transparent;
+}
+
+.site-layout .ct-card {
+    padding: 42px 36px;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+}
+
+.site-layout .ct-card:hover {
+    border-top-color: var(--gold-btn);
+    transform: translateY(-4px);
+}
+
+.site-layout .ct-card img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    margin-bottom: 18px;
+    opacity: 0.85;
+}
+
+.site-layout .ct-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+.site-layout .ct-card p {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-bottom: 8px;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .ct-card--info p { text-align: left; }
+
+.site-layout .ct-card p b {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.site-layout .ct-phone {
+    display: inline-block;
+    padding: 10px 28px;
+    margin: 12px 4px 0;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1.5px solid var(--gold-btn);
+    color: var(--gold-btn);
+    background: transparent;
+    transition: background 0.3s, color 0.3s, transform 0.3s;
+}
+
+.site-layout .ct-phone:hover {
+    background: var(--gold-btn);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.site-layout .ct-phone:focus-visible,
+.site-layout .ct-submit:focus-visible {
+    outline: 3px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+/* ===== Khung form gửi tin nhắn ===== */
+.site-layout .ct-formbox {
+    padding: 48px 52px;
+    border-top-color: var(--gold-btn);
+}
+
+.site-layout .ct-formbox h2 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--text-dark);
+    margin-bottom: 36px;
+    letter-spacing: 1px;
+}
+
+.site-layout .ct-formbox h2::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 2px;
+    background: var(--gold-btn);
+    margin: 12px auto 0;
+}
+
+.site-layout .ct-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+}
+
+.site-layout .ct-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+
+.site-layout .ct-form input,
+.site-layout .ct-form textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
+    margin: 0 0 22px;
+    border: 1px solid #e0d9cf;
+    border-radius: 3px;
+    outline: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text-dark);
+    background: #faf8f5;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.site-layout .ct-form input:focus,
+.site-layout .ct-form textarea:focus {
+    border-color: var(--gold-btn);
+    box-shadow: 0 0 0 3px rgba(200,155,109,0.15);
+    background: #fff;
+}
+
+.site-layout .ct-form input[aria-invalid="true"] { border-color: #b3261e; }
+
+.site-layout .ct-form textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.site-layout .ct-form__hint {
+    font-size: 15px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.site-layout .ct-form__error,
+.site-layout .ct-form__done {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    font-size: 16px;
+    border-left: 3px solid;
+}
+
+.site-layout .ct-form__error {
+    color: #8c1d18;
+    background: #fbeae8;
+    border-color: #b3261e;
+}
+
+.site-layout .ct-form__done {
+    margin: 18px 0 0;
+    color: #174536;
+    background: #e8f1ec;
+    border-color: var(--green-dark);
+}
+
+.site-layout .ct-submit {
+    display: block;
+    width: 200px;
+    margin: 12px auto 0;
+    padding: 14px 0;
+    background: transparent;
+    border: 1.5px solid var(--gold-btn);
+    border-radius: 0;
+    color: var(--gold-btn);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, transform 0.3s;
+}
+
+.site-layout .ct-submit:hover {
+    background: var(--gold-btn);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Trạng thái ngay sau khi bấm gửi, giống hiệu ứng "Đã gửi" của nguyên mẫu */
+.site-layout .ct-submit--done,
+.site-layout .ct-submit--done:hover {
+    background: var(--gold-btn);
+    color: #fff;
+    transform: none;
+    cursor: default;
+}
+
+/* ===== Bản đồ ===== */
+.site-layout .ct-map {
+    margin-top: 72px;
+    background: #fff;
+    padding: 32px;
+    border-radius: 4px;
+    box-shadow: var(--ct-shadow);
+}
+
+.site-layout .ct-map iframe {
+    display: block;
+    width: 100%;
+    height: 460px;
+    border: none;
+    border-radius: 3px;
+}
+
+/* ===== Hiện dần khi cuộn tới (mục 2 trong contact.js) =====
+   Hai class này do ContactPage.jsx gắn vào rồi gỡ ra khi hiện xong.
+   Phải đặt sau các luật ở trên để thắng transition của .ct-card. */
+.site-layout .ct-reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.75s cubic-bezier(.22,.68,0,1.1),
+                transform 0.75s cubic-bezier(.22,.68,0,1.1);
+}
+
+.site-layout .ct-reveal.ct-reveal--in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== Màn hình chờ chữ "Vị Quê" (mục 4 trong contact.js) ===== */
+.ct-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0f2d22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.ct-loader--hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ct-loader__brand {
+    font-family: 'Dancing Script', cursive;
+    font-size: 54px;
+    color: #d4a373;
+    letter-spacing: 4px;
+    animation: ct-loader-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes ct-loader-pulse {
+    from { opacity: 0.35; transform: scale(0.97); }
+    to   { opacity: 1;    transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ct-loader { transition-duration: 0.01ms; }
+    .ct-loader__brand { animation: none; }
+}
+
+@media (max-width: 900px) {
+    .site-layout .ct-row { grid-template-columns: 1fr; }
+
+    .site-layout .ct-formbox { padding: 36px 28px; }
+
+    .site-layout .ct-form__row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .site-layout.ct-page .page-content { margin-top: -60px; }
+}
+
+@media (max-width: 480px) {
+    .site-layout .ct-card { padding: 32px 20px; }
+
+    .site-layout .ct-formbox { padding: 28px 18px; }
+
+    .site-layout .ct-submit { width: 100%; }
+
+    .site-layout .ct-map { padding: 16px; }
+}
