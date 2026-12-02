@@ -139,6 +139,22 @@ app.get("/api/auth/me", async (req, res) => {
     return res.status(500).json({ message: "Không thể kiểm tra phiên đăng nhập." });
   }
 });
+app.post("/api/auth/logout", (req, res) => {
+  req.session.destroy((error) => {
+    if (error) {
+      console.error("Lỗi đăng xuất:", error.message);
+      return res.status(500).json({ message: "Không thể đăng xuất lúc này." });
+    }
+
+    res.clearCookie("vi_que.sid", { path: "/" });
+    return res.json({ message: "Đã đăng xuất." });
+  });
+});
+
+app.get("/admin", requireAdmin, (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "admin.html"));
+});
+
 app.use(express.static(path.join(__dirname, "..", "client")));
 async function start() {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
@@ -153,4 +169,33 @@ async function start() {
 start().catch((error) => {
   console.error("Không thể khởi động API:", error.message);
   process.exit(1);
+});
+
+async function requireAdmin(req, res, next) {
+  res.set("Cache-Control", "no-store");
+
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Bạn cần đăng nhập." });
+  }
+
+  try {
+    const user = await User.findById(req.session.userId).select("role");
+
+    if (!user) {
+      return res.status(401).json({ message: "Tài khoản không còn tồn tại." });
+    }
+
+    if (user.role !== "admin") {
+      return res.status(403).json({ message: "Chỉ tài khoản quản lý được truy cập." });
+    }
+  } catch (error) {
+    console.error("Lỗi kiểm tra quyền quản lý:", error.message);
+    return res.status(500).json({ message: "Không thể kiểm tra quyền lúc này." });
+  }
+
+  next();
+}
+
+app.get("/api/admin/health", requireAdmin, (req, res) => {
+  res.json({ message: "Bạn có quyền truy cập khu vực quản lý." });
 });

@@ -131,20 +131,49 @@ p {
 .navbar a:hover::after,
 .navbar .active::after { width: 100%; }
 
-.btn-reserve {
+.btn-reserve,
+#account-logout {
     background: var(--gold);
+    color: var(--text-light);
     padding: 8px 18px;
+    border: 0;
     border-radius: 6px;
     font-weight: 600;
-    color: #fff !important;
     transition: background 0.3s, transform 0.2s;
 }
 
-.btn-reserve:hover {
+.btn-reserve:hover,
+#account-logout:hover {
     background: var(--gold-dark);
     transform: translateY(-2px);
 }
 
+#account-logout {
+    font-family: inherit;
+    font-size: 18px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+#account-logout:focus-visible {
+    outline: 2px solid var(--cream);
+    outline-offset: 3px;
+}
+
+#account-name {
+    color: var(--cream);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+    #account-name,
+    #account-logout {
+        font-size: 16px;
+    }
+}
 
 .banner-video {
     position: relative;
@@ -810,4 +839,23 @@ p {
     .about-section { padding: 0 5% 60px; }
 
     #back-to-top { bottom: 20px; right: 20px; }
+}
+
+.top-bar-right #account-logout {
+    background: transparent;
+    border: 0;
+    padding: 2px 0;
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.top-bar-right #account-logout:hover,
+.top-bar-right #account-logout:focus-visible {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }

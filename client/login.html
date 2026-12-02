@@ -64,10 +64,13 @@
           return;
         }
 
-        const role = data.user.role === "admin" ? "Quản lý" : "Khách hàng";
         passwordInput.value = "";
-        message.textContent =
-          `Đăng nhập thành công. Xin chào ${data.user.name}! Vai trò: ${role}.`;
+        form.hidden = true;
+        message.textContent = `Xin chào, ${data.user.name}!`;
+
+        window.setTimeout(() => {
+          window.location.replace("/");
+        }, 500);
       } catch {
         message.textContent =
           "Chưa đọc được phản hồi từ API. Hãy kiểm tra cửa sổ CMD đang chạy máy chủ.";

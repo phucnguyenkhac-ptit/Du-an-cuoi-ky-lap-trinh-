@@ -232,3 +232,53 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
         }
     });
 })();
+
+/* 10. Tạo kết nối phần navbar tới API */
+;(() => {
+  async function initAccountMenu() {
+    const login = document.getElementById("account-login");
+    const name = document.getElementById("account-name");
+    const logout = document.getElementById("account-logout");
+    const adminLink = document.getElementById("account-admin");
+
+    if (!login || !name || !logout) return;
+
+    try {
+      const response = await fetch("/api/auth/me");
+      if (response.status === 401) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const { user } = await response.json();
+      if (adminLink) {
+        adminLink.hidden = user.role !== "admin";
+      }
+      name.textContent = `Xin chào, ${user.name}`;
+      name.hidden = false;
+      logout.hidden = false;
+      login.hidden = true;
+    } catch (error) {
+      console.error("Không thể tải thông tin tài khoản:", error);
+      return;
+    }
+
+    logout.addEventListener("click", async () => {
+      logout.disabled = true;
+
+      try {
+        const response = await fetch("/api/auth/logout", { method: "POST" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        window.location.reload();
+      } catch (error) {
+        logout.disabled = false;
+        window.alert("Đăng xuất chưa thành công. Bạn hãy thử lại.");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAccountMenu);
+  } else {
+    initAccountMenu();
+  }
+})();
