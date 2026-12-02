@@ -18,5 +18,16 @@ services:
       - mongo
     restart: on-failure
 
+  client:
+    build:
+      context: ./client
+      args:
+        # Địa chỉ API mà trình duyệt gọi: cổng 5000 trên máy thật, không phải tên dịch vụ "server"
+        VITE_API_URL: http://localhost:5000/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+
 volumes:
   mongo-data:
