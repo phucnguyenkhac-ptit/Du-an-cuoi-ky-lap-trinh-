@@ -2,7 +2,7 @@ import mongoose from "mongoose"
 import { Order } from "../models/Order.js"
 import { MenuItem } from "../models/MenuItem.js"
 import { ApiError } from "../utils/ApiError.js"
-import { parsePickupAt } from "../utils/pickupTime.js"
+import { parsePickupAt, vnDayRange } from "../utils/pickupTime.js"
 
 const MAX_LINES = 50      // số dòng món tối đa trong một giỏ
 const MAX_QUANTITY = 99   // số lượng tối đa của một món
@@ -220,4 +220,74 @@ export const cancelMyOrder = async (req, res) => {
     throw new ApiError(404, "ORDER_NOT_FOUND", "Không tìm thấy đơn")
   }
   res.json({ data: presentOrder(order) })
+}
+
+// ===== Phần dành cho quản lý =====
+
+const MANAGER_STATUSES = ["pending", "preparing", "ready", "completed", "canceled"]
+
+// Trạng thái kế tiếp hợp lệ khi quản lý thao tác. completed và canceled là trạng thái kết thúc.
+const NEXT_STATUSES = {
+  pending:   ["preparing", "canceled"],
+  preparing: ["ready", "canceled"],
+  ready:     ["completed", "canceled"],
+  completed: [],
+  canceled:  []
+}
+
+// 8. GET /manager/orders?date=YYYY-MM-DD&status=... : đơn đã gửi, lọc theo ngày hẹn và trạng thái
+export const listOrdersForManager = async (req, res) => {
+  const filter = { status: { $ne: "draft" } }   // quản lý không thấy giỏ nháp của khách
+  const { date, status } = req.query
+  if (status !== undefined) {
+    if (typeof status !== "string" || !MANAGER_STATUSES.includes(status))
+      throw new ApiError(400, "INVALID_STATUS", "Trạng thái lọc không hợp lệ")
+    filter.status = status
+  }
+  if (date !== undefined) {
+    const { start, end } = vnDayRange(date)     // ngày tính theo giờ Việt Nam
+    filter.pickupAt = { $gte: start, $lt: end }
+  }
+  const orders = await Order.find(filter).sort({ pickupAt: 1, _id: 1 }).limit(200)
+  res.json({ data: orders.map(presentOrder) })
+}
+
+// 9. PATCH /manager/orders/:id/status : body { status }, chỉ chuyển theo bảng NEXT_STATUSES
+export const updateOrderStatus = async (req, res) => {
+  checkId(req.params.id)
+  const next = req.body?.status
+  // Những trạng thái hiện tại được phép chuyển sang `next`
+  const allowedFrom = typeof next === "string"
+    ? Object.keys(NEXT_STATUSES).filter(from => NEXT_STATUSES[from].includes(next))
+    : []
+  if (!allowedFrom.length)
+    throw new ApiError(400, "INVALID_STATUS", "Trạng thái mới không hợp lệ")
+
+  // Lọc theo trạng thái hiện tại ngay trong lệnh update. Nếu người khác vừa đổi trạng thái
+  // thì lệnh này không khớp đơn nào, nên hai người thao tác cùng lúc không ghi đè lên nhau.
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, status: { $in: allowedFrom } },
+    { $set: { status: next }, $inc: { __v: 1 } },
+    { returnDocument: "after", runValidators: true }
+  )
+  if (!order) {
+    const current = await Order.findOne({ _id: req.params.id, status: { $ne: "draft" } }).select("status").lean()
+    if (!current) throw new ApiError(404, "ORDER_NOT_FOUND", "Không tìm thấy đơn")
+    throw new ApiError(409, "INVALID_TRANSITION",
+      `Đơn đang ở trạng thái "${current.status}" nên không chuyển sang "${next}" được`)
+  }
+  res.json({ data: presentOrder(order) })
+}
+
+// 10. GET /manager/pickup-summary?date=YYYY-MM-DD : số đơn đã gửi theo ngày hẹn, chia theo trạng thái
+export const getPickupSummary = async (req, res) => {
+  const { start, end } = vnDayRange(req.query.date)
+  const rows = await Order.aggregate([
+    { $match: { status: { $ne: "draft" }, pickupAt: { $gte: start, $lt: end } } },
+    { $group: { _id: "$status", count: { $sum: 1 } } }
+  ])
+  const byStatus = Object.fromEntries(MANAGER_STATUSES.map(status => [status, 0]))
+  for (const row of rows) byStatus[row._id] = row.count
+  const total = Object.values(byStatus).reduce((sum, count) => sum + count, 0)
+  res.json({ data: { date: req.query.date, total, byStatus } })
 }

@@ -9,7 +9,7 @@ const id = hex => new mongoose.Types.ObjectId(hex)
 const DEMO_USERS = new Map([
   ["demo-khach1", { _id: id("64b000000000000000000001"), name: "Khách demo 1", role: "customer" }],
   ["demo-khach2", { _id: id("64b000000000000000000002"), name: "Khách demo 2", role: "customer" }],
-  ["demo-quanly", { _id: id("64b000000000000000000003"), name: "Quản lý demo", role: "manager" }]
+  ["demo-quanly", { _id: id("64b000000000000000000003"), name: "Quản lý demo", role: "admin" }]
 ])
 
 const sendError = (res, status, code, message) =>

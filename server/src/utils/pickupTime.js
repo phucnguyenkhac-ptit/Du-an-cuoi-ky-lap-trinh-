@@ -36,3 +36,19 @@ export function parsePickupAt(value, now = new Date()) {
     throw invalid("Giờ nhận phải trong giờ mở cửa 10:30 - 22:00")
   return date
 }
+
+// Ngày theo giờ Việt Nam của một thời điểm, dạng YYYY-MM-DD
+export const vnDateString = date =>
+  new Date(date.getTime() + VN_OFFSET_MINUTES * 60_000).toISOString().slice(0, 10)
+
+// Đổi một ngày YYYY-MM-DD theo giờ Việt Nam thành khoảng [start, end) để lọc pickupAt.
+// Ví dụ 2026-12-05 → từ 2026-12-05T00:00+07:00 đến trước 2026-12-06T00:00+07:00.
+export function vnDayRange(value) {
+  const start = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00+07:00`)
+    : new Date(NaN)
+  // So lại với chuỗi gốc để loại ngày không có thật như 2026-02-30
+  if (Number.isNaN(start.getTime()) || vnDateString(start) !== value)
+    throw new ApiError(400, "INVALID_DATE", "date phải là ngày có thật, dạng YYYY-MM-DD")
+  return { start, end: new Date(start.getTime() + 24 * 60 * 60_000) }
+}
