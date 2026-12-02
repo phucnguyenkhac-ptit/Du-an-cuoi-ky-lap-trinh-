@@ -3,12 +3,16 @@ import MenuPage from "./pages/MenuPage"
 import MenuDetailPage from "./pages/MenuDetailPage"
 import AdminMenuPage from "./pages/AdminMenuPage"
 import AboutPage from "./pages/AboutPage"
+import CartPage from "./pages/CartPage"
+
+// Các trang có header riêng nên không hiện thanh điều hướng tạm
+const OWN_HEADER_PATHS = ["/gioi-thieu", "/gio-hang"]
 
 // SÂN THỬ của TV2. Khi ghép vào repo nhóm, chỉ lấy 4 dòng <Route> bên dưới
 // (và 4 dòng import) thêm vào App.jsx của nhóm, không copy cả file này.
 export default function App() {
   const { pathname } = useLocation()
-  const showTempNav = pathname !== "/gioi-thieu"   // trang Giới thiệu có header riêng
+  const showTempNav = !OWN_HEADER_PATHS.includes(pathname)
 
   return (
     <>
@@ -17,6 +21,7 @@ export default function App() {
           <Link to="/thuc-don">Thực đơn</Link>
           <Link to="/gioi-thieu">Giới thiệu</Link>
           <Link to="/quan-ly/thuc-don">Quản lý thực đơn</Link>
+          <Link to="/gio-hang">Giỏ hàng</Link>
         </nav>
       )}
       <Routes>
@@ -24,6 +29,8 @@ export default function App() {
         <Route path="/thuc-don/:id" element={<MenuDetailPage />} />
         <Route path="/gioi-thieu" element={<AboutPage />} />
         <Route path="/quan-ly/thuc-don" element={<AdminMenuPage />} />   {/* sau này bọc ProtectedRoute của TV1 */}
+        {/* Các trang pickup của TV4 */}
+        <Route path="/gio-hang" element={<CartPage />} />
         <Route path="*" element={<MenuPage />} />
       </Routes>
     </>
