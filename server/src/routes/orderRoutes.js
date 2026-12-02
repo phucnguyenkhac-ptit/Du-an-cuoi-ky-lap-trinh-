@@ -1,0 +1,23 @@
+import { Router } from "express"
+import { asyncHandler as h } from "../utils/asyncHandler.js"
+// TODO: khi nhóm có middleware đăng nhập thật (JWT), đổi dòng dưới sang file đó
+// rồi xóa middleware/auth.pickup.temp.js
+import { requireAuth } from "../middleware/auth.pickup.temp.js"
+import { apiErrorHandler } from "../middleware/apiErrorHandler.js"
+import * as c from "../controllers/orderController.js"
+
+const router = Router()
+
+// Mọi đường dẫn /orders đều cần đăng nhập
+router.use("/orders", requireAuth)
+
+// Nháp (giỏ lưu trên server)
+router.post("/orders/drafts", h(c.createDraft))
+router.get("/orders/drafts", h(c.listDrafts))
+router.patch("/orders/drafts/:id", h(c.updateDraft))
+router.delete("/orders/drafts/:id", h(c.deleteDraft))
+
+// Phải đặt cuối: lỗi của các đường dẫn pickup trả theo dạng { error: { code, message } }
+router.use(apiErrorHandler)
+
+export default router
