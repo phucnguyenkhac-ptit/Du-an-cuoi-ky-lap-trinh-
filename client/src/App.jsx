@@ -4,6 +4,7 @@ import MenuDetailPage from "./pages/MenuDetailPage"
 import AdminMenuPage from "./pages/AdminMenuPage"
 import AboutPage from "./pages/AboutPage"
 import CartPage from "./pages/CartPage"
+import CartSync from "./components/CartSync"
 import { useCart } from "./store/cartStore"
 
 // Các trang có header riêng nên không hiện thanh điều hướng tạm
@@ -18,6 +19,7 @@ export default function App() {
 
   return (
     <>
+      <CartSync />   {/* đồng bộ giỏ của TV4 với nháp trên server */}
       {showTempNav && (
         <nav style={{ display: "flex", gap: 16, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eadfce" }}>
           <Link to="/thuc-don">Thực đơn</Link>
