@@ -1,0 +1,25 @@
+/* Bộ lọc theo miền và các khối nhóm theo miền ở trang thực đơn */
+.chips--region { align-items: center; margin: -8px 0 20px; }
+.chips__label { color: var(--c-muted); font-size: .9rem; margin-right: 4px; }
+.chips--region .chip { font-size: .9rem; padding: 6px 12px; }
+.chip__count { opacity: .75; margin-left: 4px; font-size: .85em; }
+
+.menu-region { margin-top: 28px; }
+.menu-region:first-of-type { margin-top: 8px; }
+.menu-region__title {
+  display: flex; align-items: baseline; gap: 10px;
+  margin: 0 0 14px; padding-bottom: 8px;
+  font-size: 1.4rem; border-bottom: 2px solid var(--c-line);
+}
+.menu-region__title span { font-size: .9rem; font-weight: 400; color: var(--c-muted); }
+
+/* Khung ảnh món luôn tỉ lệ 4:3; ảnh cỡ nào cũng được cắt vừa khung, không kéo thẻ cao thấp khác nhau */
+.menu-card__img { overflow: hidden; }
+.menu-card__img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
