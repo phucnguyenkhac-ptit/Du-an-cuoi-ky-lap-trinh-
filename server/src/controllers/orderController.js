@@ -2,6 +2,7 @@ import mongoose from "mongoose"
 import { Order } from "../models/Order.js"
 import { MenuItem } from "../models/MenuItem.js"
 import { ApiError } from "../utils/ApiError.js"
+import { parsePickupAt } from "../utils/pickupTime.js"
 
 const MAX_LINES = 50      // số dòng món tối đa trong một giỏ
 const MAX_QUANTITY = 99   // số lượng tối đa của một món
@@ -63,6 +64,44 @@ async function presentDraft(draft) {
   }
 }
 
+// Đơn đã gửi: tên món, đơn giá và tổng tiền là số đã chụp lại lúc checkout
+const presentOrder = order => ({
+  _id: String(order._id),
+  userId: String(order.userId),
+  status: order.status,
+  pickupAt: order.pickupAt,
+  phone: order.phone,
+  note: order.note ?? "",
+  total: order.total,
+  items: order.items.map(line => ({
+    menuItemId: String(line.menuItemId),
+    quantity: line.quantity,
+    name: line.name,
+    unitPrice: line.unitPrice
+  })),
+  createdAt: order.createdAt,
+  updatedAt: order.updatedAt
+})
+
+// Kiểm tra body checkout: { pickupAt, phone, note, expectedTotal }
+function parseCheckout(body) {
+  const pickupAt = parsePickupAt(body?.pickupAt)
+
+  const phone = typeof body?.phone === "string" ? body.phone.replace(/[\s.-]/g, "") : ""
+  if (!/^(0\d{9}|\+84\d{9})$/.test(phone))
+    throw new ApiError(400, "INVALID_PHONE", "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0")
+
+  const note = body?.note ?? ""
+  if (typeof note !== "string" || note.trim().length > 500)
+    throw new ApiError(400, "INVALID_NOTE", "Ghi chú tối đa 500 ký tự")
+
+  const expectedTotal = body?.expectedTotal
+  if (!Number.isSafeInteger(expectedTotal) || expectedTotal < 0)
+    throw new ApiError(400, "INVALID_TOTAL", "expectedTotal phải là số nguyên VND")
+
+  return { pickupAt, phone, note: note.trim(), expectedTotal }
+}
+
 // Không có đơn hoặc đơn của người khác → 404. Có nhưng không còn là nháp → 409.
 async function throwDraftMissing(req) {
   const exists = await Order.exists({ _id: req.params.id, userId: req.user._id })
@@ -111,4 +150,48 @@ export const deleteDraft = async (req, res) => {
   )
   if (!deleted) await throwDraftMissing(req)
   res.status(204).end()
+}
+
+// 5. POST /orders/drafts/:id/submit : checkout, đổi nháp thành đơn chờ xác nhận
+export const submitDraft = async (req, res) => {
+  checkId(req.params.id)
+
+  // Bước 1: tải nháp đúng chủ
+  const draft = await Order.findOne({ _id: req.params.id, userId: req.user._id, status: "draft" })
+  if (!draft) await throwDraftMissing(req)
+
+  // Bước 2: kiểm tra khung giờ nhận và thông tin liên hệ
+  const { pickupAt, phone, note, expectedTotal } = parseCheckout(req.body)
+
+  // Bước 3: kiểm tra món còn bán, lấy tên và giá từ DB (không tin giá client gửi)
+  const menu = await MenuItem.find({ _id: { $in: draft.items.map(line => line.menuItemId) } })
+    .select("name price available visible").lean()
+  const byId = new Map(menu.map(item => [String(item._id), item]))
+  const unavailable = []
+  const items = draft.items.map(line => {
+    const item = byId.get(String(line.menuItemId))
+    if (!item || !item.visible || !item.available) {
+      unavailable.push(item?.name ?? "món đã bị gỡ khỏi thực đơn")
+      return null
+    }
+    return { menuItemId: line.menuItemId, quantity: line.quantity, name: item.name, unitPrice: item.price }
+  })
+  if (!items.length) throw new ApiError(400, "EMPTY_CART", "Giỏ chưa có món")
+  if (unavailable.length)
+    throw new ApiError(409, "ITEM_UNAVAILABLE", `Món đã hết hoặc ngừng bán: ${unavailable.join(", ")}. Hãy xem lại giỏ.`)
+
+  // Bước 4 và 5: tính tổng rồi so với số tiền khách đã thấy
+  const total = items.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+  if (total !== expectedTotal)
+    throw new ApiError(409, "PRICE_CHANGED", "Giá món đã thay đổi. Hãy xem lại giỏ trước khi đặt.")
+
+  // Bước 6: ghi có điều kiện. Chỉ ghi được khi đơn vẫn là nháp và __v chưa đổi,
+  // nên hai lần gửi cùng lúc chỉ có một lần thành công.
+  const order = await Order.findOneAndUpdate(
+    { _id: draft._id, userId: req.user._id, status: "draft", __v: draft.__v },
+    { $set: { items, pickupAt, phone, note, total, status: "pending" }, $inc: { __v: 1 } },
+    { returnDocument: "after", runValidators: true }
+  )
+  if (!order) throw new ApiError(409, "DRAFT_CHANGED", "Giỏ đã thay đổi. Hãy tải lại đơn.")
+  res.json({ data: presentOrder(order) })
 }

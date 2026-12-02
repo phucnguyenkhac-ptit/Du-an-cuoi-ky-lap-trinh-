@@ -17,6 +17,9 @@ router.get("/orders/drafts", h(c.listDrafts))
 router.patch("/orders/drafts/:id", h(c.updateDraft))
 router.delete("/orders/drafts/:id", h(c.deleteDraft))
 
+// Checkout: đổi nháp thành đơn chờ xác nhận
+router.post("/orders/drafts/:id/submit", h(c.submitDraft))
+
 // Phải đặt cuối: lỗi của các đường dẫn pickup trả theo dạng { error: { code, message } }
 router.use(apiErrorHandler)
 
