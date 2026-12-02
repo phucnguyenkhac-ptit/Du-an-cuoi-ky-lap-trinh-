@@ -4,11 +4,13 @@ import MenuDetailPage from "./pages/MenuDetailPage"
 import AdminMenuPage from "./pages/AdminMenuPage"
 import AboutPage from "./pages/AboutPage"
 import CartPage from "./pages/CartPage"
+import HistoryPage from "./pages/HistoryPage"
+import ManagerPickupPage from "./pages/ManagerPickupPage"
 import CartSync from "./components/CartSync"
 import { useCart } from "./store/cartStore"
 
 // Các trang có header riêng nên không hiện thanh điều hướng tạm
-const OWN_HEADER_PATHS = ["/gioi-thieu", "/gio-hang"]
+const OWN_HEADER_PATHS = ["/gioi-thieu", "/gio-hang", "/lich-su", "/quan-ly/pickup"]
 
 // SÂN THỬ của TV2. Khi ghép vào repo nhóm, chỉ lấy 4 dòng <Route> bên dưới
 // (và 4 dòng import) thêm vào App.jsx của nhóm, không copy cả file này.
@@ -35,6 +37,8 @@ export default function App() {
         <Route path="/quan-ly/thuc-don" element={<AdminMenuPage />} />   {/* sau này bọc ProtectedRoute của TV1 */}
         {/* Các trang pickup của TV4 */}
         <Route path="/gio-hang" element={<CartPage />} />
+        <Route path="/lich-su" element={<HistoryPage />} />
+        <Route path="/quan-ly/pickup" element={<ManagerPickupPage />} />   {/* sau này bọc ProtectedRoute của TV1 */}
         <Route path="*" element={<MenuPage />} />
       </Routes>
     </>
