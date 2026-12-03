@@ -3,10 +3,11 @@ import { Outlet, useLocation, useNavigationType } from "react-router-dom"
 import SiteLayout from "./SiteLayout.jsx"
 import "../styles/menu-theme.css"
 
-// Bọc các trang thực đơn của TV2 (MenuPage, MenuDetailPage) trong khung chung của TV4:
+// Bọc các trang thực đơn của TV2 (MenuPage, MenuDetailPage, AdminMenuPage) trong khung chung của TV4:
 // thanh trên cùng, thanh điều hướng, banner và chân trang. Không sửa file nào của TV2;
 // gam màu và cỡ chữ được chỉnh ở styles/menu-theme.css.
-export default function MenuLayout() {
+// title là chữ trên banner và trên tab trình duyệt.
+export default function MenuLayout({ title = "Thực đơn" }) {
   const { pathname } = useLocation()
   const navigationType = useNavigationType()
 
@@ -17,7 +18,7 @@ export default function MenuLayout() {
   }, [pathname, navigationType])
 
   return (
-    <SiteLayout title="Thực đơn" className="mn-page" contentTag="div" showDemoBar={false}>
+    <SiteLayout title={title} className="mn-page" contentTag="div" showDemoBar={false}>
       <Outlet />
     </SiteLayout>
   )

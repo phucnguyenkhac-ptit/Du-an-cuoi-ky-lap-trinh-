@@ -28,8 +28,11 @@
 /* ===== Đầu trang danh sách ===== */
 .site-layout.mn-page .menu-page__head { margin-bottom: 28px; }
 
-/* Banner đã có tiêu đề "Thực đơn" nên ẩn tiêu đề lặp lại trong trang */
+/* Banner đã có tiêu đề trang ("Thực đơn", "Quản lý thực đơn") nên ẩn tiêu đề lặp lại trong trang */
 .site-layout.mn-page .menu-page__head h1 { display: none; }
+
+/* Trang nào phần đầu chỉ có tiêu đề (trang quản lý) thì bỏ luôn khoảng trống của nó */
+.site-layout.mn-page .menu-page__head:not(:has(p)) { margin-bottom: 0; }
 
 .site-layout.mn-page .menu-page__head p {
     font-size: 22px;
@@ -121,3 +124,33 @@
 .site-layout.mn-page .allergen p { margin: 0; }
 
 .site-layout.mn-page .detail__info > .btn { margin-top: 20px; }
+
+/* ===== Trang quản lý thực đơn ===== */
+.site-layout.mn-page .btn--sm { font-size: 15px; }
+
+.site-layout.mn-page .notice { margin: 0 0 16px; }
+
+.site-layout.mn-page .admin-table th {
+    font-size: 15px;
+    letter-spacing: 0.3px;
+}
+
+/* Hộp thêm, sửa món phủ lên cả thanh điều hướng và nút lên đầu trang */
+.site-layout.mn-page .modal { z-index: 1000; }
+
+.site-layout.mn-page .menu-form h2 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.site-layout.mn-page .menu-form label { font-size: 16px; }
+
+.site-layout.mn-page .menu-form input:not([type=checkbox]),
+.site-layout.mn-page .menu-form select,
+.site-layout.mn-page .menu-form textarea {
+    font-size: 17px;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout.mn-page .form-errors { font-size: 16px; }
