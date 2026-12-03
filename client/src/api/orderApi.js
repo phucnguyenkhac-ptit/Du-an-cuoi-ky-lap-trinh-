@@ -5,7 +5,7 @@ import { getAuthToken } from "../integration/menuBridge.js"
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api"
 
 async function request(path, { method = "GET", body } = {}) {
-  const token = getAuthToken()   // điểm nối đăng nhập của nhóm, hiện đọc localStorage "token"
+  const token = getAuthToken()   // điểm nối đăng nhập của nhóm, hiện là tài khoản demo của tab này
   let res
   try {
     res = await fetch(`${BASE}${path}`, {
