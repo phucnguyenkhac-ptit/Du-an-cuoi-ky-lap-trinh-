@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const path = require("node:path");
 const argon2 = require("argon2");
 const User = require("./models/User.cjs");
+const { createMenuRouter } = require("./src/routes/menuItemRoutes.js");
+const { default: orderRouter } = require("./src/routes/orderRoutes.js");
+const { Order } = require("./src/models/Order.js");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 
@@ -157,14 +160,27 @@ app.post("/api/auth/logout", (req, res) => {
   });
 });
 
+app.use("/api", createMenuRouter(requireAdmin));
+app.use("/api", orderRouter);
+
 app.get("/admin", requireAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "views", "admin.html"));
 });
+
+const menuDist = path.join(__dirname, "..", "menu-client", "dist");
+app.get("/menu.html", (req, res) => res.redirect("/thuc-don"));
+app.use("/menu-app", express.static(menuDist, { index: false }));
+function sendMenuPage(req, res) {
+  res.sendFile(path.join(menuDist, "index.html"));
+}
+app.get(["/thuc-don", "/thuc-don/:id", "/gio-hang", "/lich-su"], sendMenuPage);
+app.get(["/quan-ly/thuc-don", "/quan-ly/pickup"], requireAdmin, sendMenuPage);
 
 app.use(express.static(path.join(__dirname, "..", "client")));
 async function start() {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   await User.init();
+  await Order.init();
   console.log("Đã kết nối MongoDB.");
 
   app.listen(port, host, () => {

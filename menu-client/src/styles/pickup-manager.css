@@ -1,0 +1,117 @@
+/* Style riêng cho trang quản lý pickup (Bước 16): bộ lọc ngày, nhãn lọc theo trạng thái, nút thao tác.
+   Thẻ đơn và nhãn trạng thái dùng lại từ pickup-orders.css. */
+
+/* ===== Chọn ngày hẹn ===== */
+.site-layout .pk-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.site-layout .pk-filter__date {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.site-layout .pk-filter__date input {
+    font: inherit;
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    padding: 5px 10px;
+    border: 1px solid var(--gold-btn);
+    background: #fff;
+    color: var(--text-dark);
+}
+
+.site-layout .pk-filter__date input:focus-visible {
+    outline: 3px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.site-layout .pk-filter__day {
+    padding-bottom: 6px;
+    color: var(--text-muted);
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-filter__reload { margin-left: auto; }
+
+/* ===== Tổng hợp theo trạng thái, đồng thời là bộ lọc ===== */
+.site-layout .pk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.site-layout .pk-chip {
+    font: inherit;
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 16px;
+    border: 1px solid var(--gold-btn);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.site-layout .pk-chip:hover { background: var(--cream); }
+
+.site-layout .pk-chip:focus-visible {
+    outline: 3px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.site-layout .pk-chip--on,
+.site-layout .pk-chip--on:hover {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: #fff;
+}
+
+.site-layout .pk-chip__count {
+    min-width: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--text-dark);
+    font-weight: 700;
+    font-variant-numeric: lining-nums;
+    text-align: center;
+}
+
+/* ===== Thẻ đơn của quản lý ===== */
+.site-layout .pk-order__clock {
+    display: inline-block;
+    margin-right: 12px;
+    padding: 0 10px;
+    background: var(--green-dark);
+    color: #fff;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.site-layout .pk-order__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+}
+
+@media (max-width: 640px) {
+    .site-layout .pk-filter__reload { margin-left: 0; }
+
+    .site-layout .pk-order__actions { justify-content: stretch; }
+
+    .site-layout .pk-order__actions .pk-btn { flex: 1 1 auto; }
+}
