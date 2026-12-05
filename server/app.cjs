@@ -164,6 +164,13 @@ app.get("/admin", requireAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "views", "admin.html"));
 });
 
+const menuDist = path.join(__dirname, "..", "menu-client", "dist");
+app.get("/menu.html", (req, res) => res.redirect("/thuc-don"));
+app.use("/menu-app", express.static(menuDist, { index: false }));
+app.get(["/thuc-don", "/thuc-don/:id"], (req, res) => {
+  res.sendFile(path.join(menuDist, "index.html"));
+});
+
 app.use(express.static(path.join(__dirname, "..", "client")));
 async function start() {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
