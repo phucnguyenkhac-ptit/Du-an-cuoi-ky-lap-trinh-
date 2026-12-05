@@ -6,11 +6,17 @@ const User = require("./models/User.cjs");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 
-process.loadEnvFile(path.join(__dirname, ".env"));
+const fs = require("node:fs");
+const envPath = path.join(__dirname, ".env");
+
+if (fs.existsSync(envPath)) {
+  process.loadEnvFile(envPath);
+}
 
 const app = express();
-const port = 3000;
-const mongoUri = "mongodb://127.0.0.1:27020/vi_que";
+const port = Number(process.env.PORT || 3000);
+const host = process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1";
+const mongoUri = process.env.MONGODB_URI;
 app.use(session({
   name: "vi_que.sid",
   secret: process.env.SESSION_SECRET,
@@ -161,8 +167,8 @@ async function start() {
   await User.init();
   console.log("Đã kết nối MongoDB.");
 
-  app.listen(port, "127.0.0.1", () => {
-    console.log(`Mở http://127.0.0.1:${port}/api/health để kiểm tra.`);
+  app.listen(port, host, () => {
+    console.log(`API đang chạy tại ${host}:${port}`);
   });
 }
 
