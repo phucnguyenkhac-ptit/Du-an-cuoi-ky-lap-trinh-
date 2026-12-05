@@ -6,6 +6,7 @@ import MenuDetailPage from "./pages/MenuDetailPage"
 
 import AdminMenuPage from "./pages/AdminMenuPage"
 
+import ManagerPickupPage from "./pages/ManagerPickupPage"
 import CartPage from "./pages/CartPage"
 import HistoryPage from "./pages/HistoryPage"
 import CartSync from "./components/CartSync"
@@ -39,9 +40,11 @@ function App() {
       <Link to="/thuc-don">Thực đơn</Link>
       <Link to="/gio-hang">Giỏ hàng ({count})</Link>
       {account?.role === "customer" && <Link to="/lich-su">Lịch sử đơn</Link>}
+      {account?.role === "admin" && <><Link to="/quan-ly/thuc-don">Quản lý thực đơn</Link><Link to="/quan-ly/pickup">Quản lý pickup</Link></>}
       {account ? <span>Xin chào, {account.name}!</span> : <a href="/login.html">Đăng nhập để đặt món</a>}
     </nav>
     <Routes>
+      <Route path="/quan-ly/pickup" element={<ManagerPickupPage />} />
       <Route path="/gio-hang" element={<CartPage />} />
       <Route path="/lich-su" element={<HistoryPage />} />
       <Route path="/quan-ly/thuc-don" element={<AdminMenuPage />} />

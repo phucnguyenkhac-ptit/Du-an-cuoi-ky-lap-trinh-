@@ -174,7 +174,7 @@ function sendMenuPage(req, res) {
   res.sendFile(path.join(menuDist, "index.html"));
 }
 app.get(["/thuc-don", "/thuc-don/:id", "/gio-hang", "/lich-su"], sendMenuPage);
-app.get("/quan-ly/thuc-don", requireAdmin, sendMenuPage);
+app.get(["/quan-ly/thuc-don", "/quan-ly/pickup"], requireAdmin, sendMenuPage);
 
 app.use(express.static(path.join(__dirname, "..", "client")));
 async function start() {
