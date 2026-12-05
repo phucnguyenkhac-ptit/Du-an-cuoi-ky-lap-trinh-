@@ -167,9 +167,11 @@ app.get("/admin", requireAdmin, (req, res) => {
 const menuDist = path.join(__dirname, "..", "menu-client", "dist");
 app.get("/menu.html", (req, res) => res.redirect("/thuc-don"));
 app.use("/menu-app", express.static(menuDist, { index: false }));
-app.get(["/thuc-don", "/thuc-don/:id"], (req, res) => {
+function sendMenuPage(req, res) {
   res.sendFile(path.join(menuDist, "index.html"));
-});
+}
+app.get(["/thuc-don", "/thuc-don/:id"], sendMenuPage);
+app.get("/quan-ly/thuc-don", requireAdmin, sendMenuPage);
 
 app.use(express.static(path.join(__dirname, "..", "client")));
 async function start() {
