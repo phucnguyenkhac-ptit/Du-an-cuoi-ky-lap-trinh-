@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const path = require("node:path");
 const argon2 = require("argon2");
 const User = require("./models/User.cjs");
+const { createMenuRouter } = require("./src/routes/menuItemRoutes.js");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 
@@ -156,6 +157,8 @@ app.post("/api/auth/logout", (req, res) => {
     return res.json({ message: "Đã đăng xuất." });
   });
 });
+
+app.use("/api", createMenuRouter(requireAdmin));
 
 app.get("/admin", requireAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "views", "admin.html"));
