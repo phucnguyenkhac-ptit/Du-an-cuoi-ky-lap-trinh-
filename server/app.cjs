@@ -173,7 +173,7 @@ app.use("/menu-app", express.static(menuDist, { index: false }));
 function sendMenuPage(req, res) {
   res.sendFile(path.join(menuDist, "index.html"));
 }
-app.get(["/thuc-don", "/thuc-don/:id"], sendMenuPage);
+app.get(["/thuc-don", "/thuc-don/:id", "/gio-hang", "/lich-su"], sendMenuPage);
 app.get("/quan-ly/thuc-don", requireAdmin, sendMenuPage);
 
 app.use(express.static(path.join(__dirname, "..", "client")));

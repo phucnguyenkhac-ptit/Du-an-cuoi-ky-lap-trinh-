@@ -1,0 +1,132 @@
+/* Style cho danh sách đơn pickup: trang lịch sử của khách (Bước 15) và trang quản lý (Bước 16).
+   Dùng chung tiền tố pk- và nằm trong .site-layout như pickup.css. */
+
+.site-layout .pk-section > h2 {
+    font-size: 40px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+}
+
+.site-layout .pk-section > .pk-notice { margin-top: 0; }
+
+/* Thanh trên danh sách: số đơn và nút tải lại */
+.site-layout .pk-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+}
+
+.site-layout .pk-orders {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* ===== Thẻ đơn ===== */
+.site-layout .pk-order {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: 20px 24px;
+}
+
+.site-layout .pk-order__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.site-layout .pk-order__head h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-order__time {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-order__items {
+    list-style: none;
+    padding: 12px 0;
+    margin: 14px 0 0;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+.site-layout .pk-order__items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 3px 0;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-order__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: 14px;
+}
+
+.site-layout .pk-order__meta {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.site-layout .pk-order__side {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.site-layout .pk-order__total {
+    font-size: 19px;
+    white-space: nowrap;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-order__total strong {
+    font-size: 22px;
+    color: var(--green-dark);
+}
+
+/* ===== Nhãn trạng thái ===== */
+.site-layout .pk-status {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.site-layout .pk-status--pending   { background: #fff4e0; color: #7a4a00; border-color: #e3b866; }
+.site-layout .pk-status--preparing { background: #e6effa; color: #1c4f86; border-color: #9dbde3; }
+.site-layout .pk-status--ready     { background: #1f5c4a; color: #fff; }
+.site-layout .pk-status--completed { background: #e9f3ee; color: #17402f; border-color: #a9cdbb; }
+.site-layout .pk-status--canceled  { background: #eeeae4; color: #6b6b6b; border-color: #cfc8bd; }
+
+@media (max-width: 640px) {
+    .site-layout .pk-section > h2 { font-size: 32px; }
+
+    .site-layout .pk-order { padding: 16px; }
+
+    .site-layout .pk-order__foot {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .site-layout .pk-order__side { justify-content: space-between; }
+}
