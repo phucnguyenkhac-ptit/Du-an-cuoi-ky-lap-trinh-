@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const path = require("node:path");
 const argon2 = require("argon2");
 const User = require("./models/User.cjs");
+const { createPasswordResetRouter, AuthRateLimit } = require("./auth/passwordReset.cjs");
 const { createMenuRouter } = require("./src/routes/menuItemRoutes.js");
 const { default: orderRouter } = require("./src/routes/orderRoutes.js");
 const { Order } = require("./src/models/Order.js");
@@ -17,6 +18,7 @@ if (fs.existsSync(envPath)) {
 }
 
 const app = express();
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
 const port = Number(process.env.PORT || 3000);
 const host = process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1";
 const mongoUri = process.env.MONGODB_URI;
@@ -44,6 +46,8 @@ app.get("/api/health", (req, res) => {
     mongodb: connected ? "Đã kết nối" : "Chưa kết nối"
   });
 });
+app.use("/api/auth", createPasswordResetRouter());
+
 app.post("/api/auth/register", express.json(), async (req, res) => {
   const { name, email, password } = req.body ?? {};
 
@@ -92,7 +96,7 @@ app.post("/api/auth/login", express.json(), async (req, res) => {
   try {
     const user = await User.findOne({
       email: email.trim().toLowerCase()
-    }).select("+passwordHash");
+    }).select("+passwordHash +authVersion");
 
     if (!user || !(await argon2.verify(user.passwordHash, password))) {
       return res.status(401).json({ message: "Email hoặc mật khẩu không đúng." });
@@ -104,6 +108,7 @@ app.post("/api/auth/login", express.json(), async (req, res) => {
       }
 
       req.session.userId = user.id;
+      req.session.authVersion = user.authVersion ?? 0;
 
       req.session.save((error) => {
         if (error) {
@@ -129,10 +134,14 @@ app.get("/api/auth/me", async (req, res) => {
   }
 
   try {
-    const user = await User.findById(req.session.userId).select("name email role");
+    const user = await User.findById(req.session.userId).select("name email role +authVersion");
 
     if (!user) {
       return res.status(401).json({ message: "Tài khoản không còn tồn tại." });
+    }
+
+    if ((req.session.authVersion ?? 0) !== (user.authVersion ?? 0)) {
+      return res.status(401).json({ message: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại." });
     }
 
     return res.json({
@@ -181,6 +190,7 @@ async function start() {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   await User.init();
   await Order.init();
+  await AuthRateLimit.init();
   console.log("Đã kết nối MongoDB.");
 
   app.listen(port, host, () => {
@@ -201,10 +211,14 @@ async function requireAdmin(req, res, next) {
   }
 
   try {
-    const user = await User.findById(req.session.userId).select("role");
+    const user = await User.findById(req.session.userId).select("role +authVersion");
 
     if (!user) {
       return res.status(401).json({ message: "Tài khoản không còn tồn tại." });
+    }
+
+    if ((req.session.authVersion ?? 0) !== (user.authVersion ?? 0)) {
+      return res.status(401).json({ message: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại." });
     }
 
     if (user.role !== "admin") {
@@ -221,3 +235,4 @@ async function requireAdmin(req, res, next) {
 app.get("/api/admin/health", requireAdmin, (req, res) => {
   res.json({ message: "Bạn có quyền truy cập khu vực quản lý." });
 });
+
