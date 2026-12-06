@@ -21,15 +21,6 @@ export default function MenuHeader() {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    const topBar = document.querySelector(".top-bar")
-    const measure = () => document.documentElement.style.setProperty("--vq-topbar-height", `${topBar?.offsetHeight ?? 0}px`)
-    measure()
-    const observer = new ResizeObserver(measure)
-    if (topBar) observer.observe(topBar)
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
     const title = pageTitle(pathname)
     document.title = `${title} | Vị Quê Restaurant`
     const heading = document.querySelector(".banner-menu-detail h2")
@@ -53,7 +44,7 @@ export default function MenuHeader() {
     }
   }
 
-  return createPortal(
+  return <>{createPortal(
     <header className="vq-header">
       <div className="vq-header__main">
         <a className="vq-header__brand" href="/" aria-label="Trang chủ Vị Quê">
@@ -68,16 +59,11 @@ export default function MenuHeader() {
         </nav>
       </div>
       <div className="vq-header__tools">
-        <nav className="vq-header__actions" aria-label={account?.role === "admin" ? "Quản lý nhà hàng" : "Đặt món"}>
-          {account?.role === "admin" ? <>
-            <a href="/admin">Tổng quan quản lý</a>
-            <NavLink to="/quan-ly/thuc-don">Quản lý thực đơn</NavLink>
-            <NavLink to="/quan-ly/pickup">Quản lý pickup</NavLink>
-          </> : <>
-            <NavLink to="/gio-hang">Giỏ hàng <span className="vq-header__count" aria-label={`${count} phần món`}>{count}</span></NavLink>
-            {account && <NavLink to="/lich-su">Lịch sử đơn</NavLink>}
-          </>}
-        </nav>
+        {account?.role === "admin" && <nav className="vq-header__actions" aria-label="Quản lý nhà hàng">
+          <a href="/admin">Tổng quan quản lý</a>
+          <NavLink to="/quan-ly/thuc-don">Quản lý thực đơn</NavLink>
+          <NavLink to="/quan-ly/pickup">Quản lý pickup</NavLink>
+        </nav>}
         <div className="vq-header__account">
           {account ? <>
             <span className="vq-header__greeting">Xin chào, {account.name}!</span>
@@ -88,5 +74,13 @@ export default function MenuHeader() {
       {error && <p className="vq-header__error" role="alert">{error}</p>}
     </header>,
     document.getElementById("menu-header-root")
-  )
+  )}
+  {account?.role !== "admin" && createPortal(
+    <nav className="vq-order-tools" aria-label="Giỏ hàng và đơn của bạn">
+      <NavLink to="/gio-hang">Giỏ hàng <span className="vq-header__count" aria-label={`${count} phần món`}>{count}</span></NavLink>
+      {account && <NavLink to="/lich-su">Lịch sử đơn</NavLink>}
+    </nav>,
+    document.getElementById("menu-tools-root")
+  )}
+  </>
 }

@@ -1,5 +1,6 @@
-body.menu { padding-top: var(--vq-topbar-height, 40px); }
-#menu-header-root { position: sticky; top: var(--vq-topbar-height, 40px); z-index: 35; }
+body.menu { padding-top: 0; }
+body.menu .top-bar { position: relative; }
+#menu-header-root { position: sticky; top: 0; z-index: 35; }
 .vq-header { color: var(--cream); background: var(--green-nav); box-shadow: 0 3px 16px #0002; }
 .vq-header__main, .vq-header__tools { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 5%; }
 .vq-header__main { border-bottom: 1px solid #ffffff26; }
@@ -40,3 +41,10 @@ body.menu { padding-top: var(--vq-topbar-height, 40px); }
   .vq-header__greeting { max-width: 100%; font-size: 16px; }
   .vq-header__account button, .vq-header__account > a { font-size: 18px; }
 }
+
+.vq-header__account { margin-left: auto; }
+.vq-order-tools { max-width: 1200px; margin: 24px auto 0; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; font-family: "Cormorant Garamond", serif; }
+.vq-order-tools a { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 8px 18px; border: 1px solid var(--green-dark); border-radius: 6px; color: var(--green-dark); background: #fffaf3; font-size: 20px; font-weight: 600; text-decoration: none; }
+.vq-order-tools a:hover, .vq-order-tools a[aria-current="page"] { background: var(--green-dark); color: var(--cream); }
+.vq-order-tools a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 480px) { .vq-order-tools a { flex: 1; } }
