@@ -10,7 +10,11 @@ const pageSize = 15;
 
 router.get("/", async (req, res) => {
   const before = req.query.before;
-  const filter = { status: "pending" };
+  const { status = "pending" } = req.query;
+  if (!["pending", "confirmed"].includes(status)) {
+    return res.status(400).json({ message: "Trạng thái phiếu không hợp lệ." });
+  }
+  const filter = { status };
   if (before !== undefined) {
     if (typeof before !== "string" || !/^[a-f0-9]{24}$/i.test(before)) {
       return res.status(400).json({ message: "Mốc phân trang không hợp lệ." });
@@ -19,7 +23,7 @@ router.get("/", async (req, res) => {
   }
   try {
     const rows = await Reservation.find(filter)
-      .select("name phone email guests requests startAt createdAt status")
+      .select("name phone email guests requests startAt endAt createdAt status confirmedAt tableIds")
       .sort({ _id: -1 }).limit(pageSize + 1).lean();
     const data = rows.slice(0, pageSize);
     const next = rows.length > pageSize ? data[data.length - 1]._id : null;

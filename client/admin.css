@@ -126,3 +126,6 @@
 .reservation-card p { margin: 8px 0; line-height: 1.4; font-size: 18px; white-space: pre-line; }
 #reservation-more { margin-top: 12px; }
 #reservation-more[hidden] { display: none; }
+
+.reservation-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-right: auto; font-size: 18px; }
+.reservation-filter select { min-height: 44px; padding: 6px 14px; border: 1px solid var(--admin-line); border-radius: 12px; background: var(--admin-paper); color: var(--admin-green); font: inherit; }

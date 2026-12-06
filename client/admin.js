@@ -37,6 +37,7 @@
   }
 
   const reservationList = document.getElementById("reservation-list");
+  const reservationStatus = document.getElementById("reservation-status");
   const reservationReload = document.getElementById("reservation-reload");
   const more = document.getElementById("reservation-more");
   const notice = document.getElementById("reservation-feedback");
@@ -44,6 +45,7 @@
     timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short"
   });
   let nextPage = null;
+  let requestNumber = 0;
 
   function reservationCard(row) {
     const card = document.createElement("details");
@@ -57,11 +59,17 @@
       `Điện thoại: ${row.phone}`, `Email: ${row.email}`,
       `Yêu cầu đặc biệt: ${row.requests || "Không có"}`
     ];
+    if (row.status === "confirmed") {
+      lines.push(`Bàn đã giữ: ${row.tableIds.join(", ")}`,
+        `Giữ đến: ${vnTime.format(new Date(row.endAt))} (giờ Việt Nam)`,
+        `Xác nhận lúc: ${vnTime.format(new Date(row.confirmedAt))} (giờ Việt Nam)`);
+    }
     for (const line of lines) {
       const p = document.createElement("p");
       p.textContent = line;
       card.appendChild(p);
     }
+    if (row.status !== "pending") return card;
     const confirm = document.createElement("button");
     confirm.type = "button";
     confirm.className = "admin-button";
@@ -98,12 +106,14 @@
   }
 
   async function loadReservations(append = false) {
-    if (reservationReload.disabled) return;
+    const current = ++requestNumber;
     reservationReload.disabled = more.disabled = true;
     notice.textContent = "Đang tải phiếu…";
     try {
-      const query = append && nextPage ? "?before=" + encodeURIComponent(nextPage) : "";
-      const response = await fetch("/api/manager/reservations" + query, { cache: "no-store" });
+      const query = new URLSearchParams({ status: reservationStatus.value });
+      if (append && nextPage) query.set("before", nextPage);
+      const response = await fetch("/api/manager/reservations?" + query, { cache: "no-store" });
+      if (current !== requestNumber) return;
       if (response.status === 401 || response.status === 403) {
         reservationList.replaceChildren();
         more.hidden = true;
@@ -112,6 +122,7 @@
       }
       if (!response.ok) throw new Error("LOAD_FAILED");
       const { data, next } = await response.json();
+      if (current !== requestNumber) return;
       const cards = data.map(reservationCard);
       if (append) reservationList.append(...cards);
       else reservationList.replaceChildren(...cards);
@@ -119,11 +130,12 @@
       more.hidden = !nextPage;
       notice.textContent = reservationList.childElementCount
         ? `Đang hiển thị ${reservationList.childElementCount} phiếu. Chọn một phiếu để xem chi tiết.`
-        : "Chưa có phiếu đặt bàn chờ xác nhận.";
+         : `Chưa có phiếu đặt bàn ${reservationStatus.selectedOptions[0].textContent.toLowerCase()}.`;
     } catch {
+      if (current !== requestNumber) return;
       notice.textContent = "Chưa cập nhật được danh sách. Vui lòng thử lại.";
     } finally {
-      reservationReload.disabled = more.disabled = false;
+      if (current === requestNumber) reservationReload.disabled = more.disabled = false;
     }
   }
 
@@ -138,6 +150,12 @@
       await Promise.all([loadSummary(), loadReservations()]);
     } catch { greeting.textContent = "Chưa tải được thông tin tài khoản. Vui lòng tải lại trang."; }
   }
+  reservationStatus.addEventListener("change", () => {
+    nextPage = null;
+    more.hidden = true;
+    reservationList.replaceChildren();
+    loadReservations();
+  });
   reservationReload.addEventListener("click", () => loadReservations());
   more.addEventListener("click", () => loadReservations(true));
   reload.addEventListener("click", loadSummary);

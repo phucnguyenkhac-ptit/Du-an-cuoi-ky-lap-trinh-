@@ -47,7 +47,13 @@
     </section>
     <section class="admin-section" aria-labelledby="reservation-title">
       <div class="admin-section-head">
-        <h2 id="reservation-title">Phiếu đặt bàn chờ xác nhận</h2>
+        <h2 id="reservation-title">Phiếu đặt bàn</h2>
+        <label class="reservation-filter">Trạng thái
+          <select id="reservation-status">
+            <option value="pending">Chờ xác nhận</option>
+            <option value="confirmed">Đã xác nhận</option>
+          </select>
+        </label>
         <button id="reservation-reload" class="admin-button admin-button--outline" type="button">Tải lại phiếu</button>
       </div>
       <p id="reservation-confirmation" class="admin-note" role="status"></p>
