@@ -1,4 +1,5 @@
 const express = require("express");
+const { requireAuth } = require("../src/middleware/auth.js");
 const { processRequestMail } = require("../reservations/requestMail.cjs");
 const RestaurantTable = require("../models/RestaurantTable.cjs");
 const { allow } = require("../services/requestLimit.cjs");
@@ -76,7 +77,7 @@ function createReservationRouter() {
       return res.status(500).json({ message: "Chưa tải được lịch bàn. Vui lòng thử lại." });
     }
   });
-  router.post("/", express.json({ limit: "16kb" }), async (req, res) => {
+  router.post("/", requireAuth, express.json({ limit: "16kb" }), async (req, res) => {
     res.set("Cache-Control", "no-store");
     const { date, time, guests, name, email, phone, requests = "" } = req.body ?? {};
     const midnight = dayStart(date, Date.now());
@@ -96,7 +97,7 @@ function createReservationRouter() {
     }
     const startAt = new Date(midnight + startMinute * MINUTE);
     const endAt = new Date(startAt.getTime() + DURATION_MINUTES * MINUTE);
-    const reservation = new Reservation({ name, email, phone, guests, requests, startAt, endAt });
+    const reservation = new Reservation({ userId: req.user._id, name, email, phone, guests, requests, startAt, endAt });
     try {
       await reservation.validate();
       if (!(await allow("reservation-ip", req.ip || "unknown", 20, 15 * MINUTE))) {
@@ -123,6 +124,7 @@ function createReservationRouter() {
     }
   });
   router.use((error, req, res, next) => {
+    if (error.status === 401 && error.errorCode === "UNAUTHENTICATED") return res.status(401).json({ message: error.message });
     if (error.type === "entity.too.large") return res.status(413).json({ message: "Phiếu đặt bàn quá dài." });
     if (error.type === "entity.parse.failed") return res.status(400).json({ message: "Dữ liệu JSON không hợp lệ." });
     return next(error);

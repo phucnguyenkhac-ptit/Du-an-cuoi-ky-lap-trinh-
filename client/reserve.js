@@ -116,6 +116,55 @@
 })();
 
 
+const bookingAccess = (() => {
+    const form = document.querySelector(".booking-form");
+    const panel = document.getElementById("booking-access");
+    const message = document.getElementById("booking-access-message");
+    const login = document.getElementById("booking-login");
+    const retry = document.getElementById("booking-access-retry");
+    let checkNumber = 0;
+    let previousUser;
+
+    function lock(text, showLogin, showRetry) {
+        form.hidden = true;
+        panel.hidden = false;
+        message.textContent = text;
+        login.hidden = !showLogin;
+        retry.hidden = !showRetry;
+    }
+
+    function requireLogin() {
+        ++checkNumber;
+        lock("Bạn cần đăng nhập để điền và gửi phiếu đặt bàn.", true, false);
+    }
+
+    async function check() {
+        const current = ++checkNumber;
+        lock("Đang kiểm tra đăng nhập…", false, false);
+        try {
+            const response = await fetch("/api/auth/me", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+            if (current !== checkNumber) return;
+            if (response.status === 401) { requireLogin(); return; }
+            if (!response.ok) throw new Error("SESSION_CHECK_FAILED");
+            const { user } = await response.json();
+            if (current !== checkNumber) return;
+            if (!user?.id) throw new Error("INVALID_SESSION");
+            if (previousUser && previousUser !== user.id) { window.location.reload(); return; }
+            previousUser = user.id;
+            panel.hidden = true;
+            form.hidden = false;
+        } catch {
+            if (current === checkNumber) lock("Chưa kiểm tra được tài khoản. Vui lòng thử lại.", false, true);
+        }
+    }
+
+    retry.addEventListener("click", check);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    window.addEventListener("pageshow", event => { if (event.persisted) check(); });
+    check();
+    return { requireLogin };
+})();
+
 /* 5. Lịch đặt bàn theo giờ Việt Nam */
 (function initSlotPicker() {
     const dateInput = document.getElementById("date");
@@ -375,7 +424,7 @@
 
     form.addEventListener("submit", async e => {
         e.preventDefault();
-        if (submitBtn.disabled) return;
+        if (form.hidden || submitBtn.disabled) return;
 
         let hasError = false;
         Object.entries(fields).forEach(([key, field]) => {
@@ -428,6 +477,11 @@
                 body: JSON.stringify(data),
                 signal: AbortSignal.timeout(25000)
             });
+            if (response.status === 401) {
+                bookingAccess.requireLogin();
+                document.getElementById("booking-login").focus();
+                return;
+            }
             const result = await response.json();
             if (!response.ok) {
                 status.textContent = result.message || "Chưa gửi được yêu cầu.";

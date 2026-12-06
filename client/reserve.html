@@ -75,7 +75,13 @@
       </div>
     </section>
 
-    <form class="booking-form" action="/api/reservations" method="POST">
+    <section id="booking-access" aria-labelledby="booking-access-title">
+      <h3 id="booking-access-title" class="form-section-title">Yêu cầu đặt bàn</h3>
+      <p id="booking-access-message" role="status">Đang kiểm tra đăng nhập…</p>
+      <a id="booking-login" class="btn-send" href="/login.html?next=reserve" hidden>Đăng nhập để đặt bàn</a>
+      <button id="booking-access-retry" type="button" class="btn-send" hidden>Kiểm tra lại</button>
+    </section>
+    <form hidden class="booking-form" action="/api/reservations" method="POST">
 
       <div class="form-section">
         <div class="form-section-header">
