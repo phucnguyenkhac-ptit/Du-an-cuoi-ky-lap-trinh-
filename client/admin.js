@@ -62,6 +62,38 @@
       p.textContent = line;
       card.appendChild(p);
     }
+    const confirm = document.createElement("button");
+    confirm.type = "button";
+    confirm.className = "admin-button";
+    confirm.textContent = "Xác nhận và giữ bàn";
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    confirm.addEventListener("click", async () => {
+      if (confirm.disabled) return;
+      confirm.disabled = true;
+      message.textContent = "Đang kiểm tra bàn trống…";
+      try {
+        const response = await fetch(`/api/manager/reservations/${row._id}/confirm`, { method: "PATCH" });
+        if (response.status === 401 || response.status === 403) {
+          window.location.replace(response.status === 401 ? "/login.html" : "/");
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok) {
+          message.textContent = result.message || "Chưa xác nhận được phiếu.";
+          return;
+        }
+        card.remove();
+        const receipt = document.getElementById("reservation-confirmation");
+        receipt.textContent = `Đã xác nhận phiếu ${row._id} cho ${row.name}. Bàn đã giữ: ${result.tableIds.join(", ")}.`;
+        await loadReservations();
+      } catch {
+        message.textContent = "Chưa nhận được kết quả. Vui lòng tải lại phiếu để kiểm tra.";
+      } finally {
+        confirm.disabled = false;
+      }
+    });
+    card.append(confirm, message);
     return card;
   }
 
