@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
+import OrderTimes from "../components/OrderTimes.jsx"
 import { orderApi } from "../api/orderApi.js"
 import { useSession } from "../store/session.js"
 import { formatPrice } from "../utils/formatPrice.js"
 import { STATUS_HINTS, STATUS_LABELS } from "../utils/orderStatus.js"
-import { formatPickupAt, orderCode } from "../utils/pickupTime.js"
+import { orderCode } from "../utils/pickupTime.js"
 import "../styles/pickup.css"
 import "../styles/pickup-checkout.css"
 import "../styles/pickup-orders.css"
@@ -16,11 +17,11 @@ function OrderCard({ order, busy, onCancel }) {
       <header className="pk-order__head">
         <div>
           <h3>Đơn {orderCode(order._id)}</h3>
-          <p className="pk-order__time">Nhận lúc {formatPickupAt(order.pickupAt)}</p>
         </div>
         <span className={`pk-status pk-status--${order.status}`}>{STATUS_LABELS[order.status] ?? order.status}</span>
       </header>
 
+      <OrderTimes order={order} />
       <ul className="pk-order__items">
         {order.items.map(line => (
           <li key={line.menuItemId}>

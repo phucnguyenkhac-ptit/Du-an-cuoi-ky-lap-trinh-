@@ -15,6 +15,11 @@ const orderSchema = new mongoose.Schema({
   userId:   { type: mongoose.Schema.Types.ObjectId, required: true },
   status:   { type: String, enum: ORDER_STATUSES, default: "draft" },
   pickupAt: Date,
+  submittedAt: Date,
+  preparingAt: Date,
+  readyAt: Date,
+  completedAt: Date,
+  canceledAt: Date,
   phone:    { type: String, trim: true },
   note:     { type: String, trim: true, maxlength: 500 },
   total:    { type: Number, min: 0, validate: Number.isSafeInteger },      // VND, số nguyên

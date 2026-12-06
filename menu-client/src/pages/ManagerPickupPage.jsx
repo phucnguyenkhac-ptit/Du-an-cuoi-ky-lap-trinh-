@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import SiteLayout from "../components/SiteLayout.jsx"
+import OrderTimes from "../components/OrderTimes.jsx"
 import { orderApi } from "../api/orderApi.js"
 import { useSession } from "../store/session.js"
 import { formatPrice } from "../utils/formatPrice.js"
@@ -44,6 +45,7 @@ function ManagerOrderCard({ order, busy, onAction }) {
         <span className={`pk-status pk-status--${order.status}`}>{STATUS_LABELS[order.status] ?? order.status}</span>
       </header>
 
+      <OrderTimes order={order} />
       <ul className="pk-order__items">
         {order.items.map(line => (
           <li key={line.menuItemId}>
