@@ -681,3 +681,11 @@ p {
     .submit-button { width: 100%; }
     #back-to-top { bottom: 20px; right: 20px; }
 }
+
+/* Feedback for actual contact delivery requests. */
+.contact-form-hint { font-family: 'Cormorant Garamond', serif; font-size: 17px; line-height: 1.5; color: #655e54; margin: 14px 0; }
+.contact-feedback { font-family: 'Cormorant Garamond', serif; font-size: 19px; line-height: 1.5; overflow-wrap: anywhere; }
+.contact-feedback:not(:empty) { padding: 14px 18px; margin-top: 18px; border: 1px solid #ded4c5; border-radius: 10px; background: #f8f3eb; color: #184f3f; }
+.contact-feedback[data-state="error"] { background: #fff0ed; border-color: #e6bfb4; color: #8b2d1d; }
+.contact-feedback[data-state="success"] { background: #eaf2ec; border-color: #b7d2bf; color: #184f3f; }
+.contact .submit-button:disabled { opacity: .65; cursor: wait; }

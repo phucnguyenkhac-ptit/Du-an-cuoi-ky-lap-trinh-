@@ -7,7 +7,12 @@ const { createPasswordResetRouter, AuthRateLimit } = require("./auth/passwordRes
 const { createMenuRouter } = require("./src/routes/menuItemRoutes.js");
 const { default: orderRouter } = require("./src/routes/orderRoutes.js");
 const { Order } = require("./src/models/Order.js");
+const { startRequestMail } = require("./reservations/requestMail.cjs");
+const { initializeReservations } = require("./reservations/initialize.cjs");
 const session = require("express-session");
+const managerReservations = require("./routes/managerReservations.cjs");
+const { createReservationRouter } = require("./routes/reservations.cjs");
+const { createContactRouter } = require("./routes/contact.cjs");
 const { MongoStore } = require("connect-mongo");
 
 const fs = require("node:fs");
@@ -47,6 +52,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 app.use("/api/auth", createPasswordResetRouter());
+app.use("/api/contact", createContactRouter());
+app.use("/api/reservations", createReservationRouter());
+app.use("/api/manager/reservations", requireAdmin, managerReservations);
 
 app.post("/api/auth/register", express.json(), async (req, res) => {
   const { name, email, password } = req.body ?? {};
@@ -191,9 +199,12 @@ async function start() {
   await User.init();
   await Order.init();
   await AuthRateLimit.init();
+  const tables = await initializeReservations();
   console.log("Đã kết nối MongoDB.");
+  console.log(`Đã sẵn sàng ${tables.total} bàn: 16 bàn 4 khách, 8 bàn 6 khách, 8 bàn 8 khách.`);
 
   app.listen(port, host, () => {
+    startRequestMail();
     console.log(`API đang chạy tại ${host}:${port}`);
   });
 }
@@ -235,4 +246,6 @@ async function requireAdmin(req, res, next) {
 app.get("/api/admin/health", requireAdmin, (req, res) => {
   res.json({ message: "Bạn có quyền truy cập khu vực quản lý." });
 });
+
+
 

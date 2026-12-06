@@ -146,28 +146,51 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     });
 })();
 
-/* 7. Hiệu ứng submit */
+/* 7. Gửi liên hệ qua API; chỉ xóa form sau khi dịch vụ email tiếp nhận. */
 (function initForm() {
-    const form = document.querySelector(".box.big form");
-    if (!form) return;
+    const form = document.getElementById("contact-form");
+    const feedback = document.getElementById("contact-feedback");
+    if (!form || !feedback) return;
+    const btn = form.querySelector(".submit-button");
+    const original = btn.textContent;
+    const fields = [...form.querySelectorAll("input, textarea")];
 
-    form.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        const btn = form.querySelector(".submit-button");
-        const original = btn.textContent;
-
-        btn.textContent = "Đã gửi ";
-        btn.style.background = "var(--gold-btn)";
-        btn.style.color = "#fff";
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (btn.disabled || !form.reportValidity()) return;
+        const value = name => form.elements.namedItem(name).value.trim();
+        const payload = { name: value("name"), email: value("email"), subject: value("subject"), message: value("message") };
         btn.disabled = true;
+        fields.forEach(field => { field.disabled = true; });
+        btn.textContent = "Đang gửi…";
+        form.setAttribute("aria-busy", "true");
+        feedback.dataset.state = "sending";
+        feedback.textContent = "Đang gửi tin nhắn. Vui lòng chờ…";
 
-        setTimeout(() => {                      
-            btn.textContent = original;
-            btn.style.background = "";
-            btn.style.color = "";
-            btn.disabled = false;
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(25000)
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                feedback.dataset.state = "error";
+                feedback.textContent = data.message || "Chưa gửi được tin nhắn. Vui lòng thử lại sau.";
+                return;
+            }
+            feedback.dataset.state = "success";
+            feedback.textContent = data.message || "Tin nhắn đã được tiếp nhận. Cảm ơn bạn đã liên hệ Vị Quê!";
             form.reset();
-        }, 3000);
+        } catch {
+            feedback.dataset.state = "error";
+            feedback.textContent = "Chưa xác nhận được kết quả gửi. Nội dung vẫn được giữ trên form. Vui lòng kiểm tra kết nối hoặc liên hệ qua số điện thoại trên trang.";
+        } finally {
+            fields.forEach(field => { field.disabled = false; });
+            btn.disabled = false;
+            btn.textContent = original;
+            form.setAttribute("aria-busy", "false");
+        }
     });
 })();

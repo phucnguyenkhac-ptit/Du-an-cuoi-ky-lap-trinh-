@@ -116,71 +116,16 @@
 })();
 
 
-/* 5. Giới hạn ngày đặt bàn (hôm nay → 90 ngày tới) */
-(function initDateLimit() {
-    const dateInput = document.getElementById("date");
-    if (!dateInput) return;
-
-    const today   = new Date();
-    const maxDate = new Date();
-    maxDate.setDate(today.getDate() + 90);
-
-    const toStr = d => d.toISOString().split("T")[0];
-    dateInput.setAttribute("min", toStr(today));
-    dateInput.setAttribute("max", toStr(maxDate));
-})();
-
-
-/* 6. Slot picker — chọn giờ trực quan với số bàn còn lại */
+/* 5. Lịch đặt bàn theo giờ Việt Nam */
 (function initSlotPicker() {
-    const dateInput   = document.getElementById("date");
-    const slotWrapper = document.getElementById("slot-wrapper");   
-    const slotHidden  = document.getElementById("res_time_hidden"); 
-    if (!dateInput || !slotWrapper || !slotHidden) return;
+    const dateInput = document.getElementById("date");
+    const guestsInput = document.getElementById("guests");
+    const slotWrapper = document.getElementById("slot-wrapper");
+    const slotHidden = document.getElementById("res_time_hidden");
 
-    const OPEN_H      = 10, OPEN_M  = 30;  
-    const CLOSE_H     = 21, CLOSE_M = 30;  
-    const STEP_MIN    = 30;                
-    const BUFFER_MIN  = 120;              
-    const TOTAL_TABLES = 32;               
-
-    function buildAllSlots() {
-        const slots = [];
-        let h = OPEN_H, m = OPEN_M;
-        while (h * 60 + m <= CLOSE_H * 60 + CLOSE_M) {
-            const hh  = String(h).padStart(2, "0");
-            const mm  = String(m).padStart(2, "0");
-            const ampm = h < 12 ? "AM" : "PM";
-            const h12  = h > 12 ? h - 12 : h;
-            slots.push({
-                value: `${hh}:${mm}`,                         
-                label: `${h12}:${mm} ${ampm}`,              
-            });
-            m += STEP_MIN;
-            if (m >= 60) { m -= 60; h++; }
-        }
-        return slots;
-    }
-
-    function fakeFetchAvailability(dateStr) {
-        const seed = dateStr.replace(/-/g, "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-
-        return buildAllSlots().map((slot, i) => {
-            const [h] = slot.value.split(":").map(Number);
-            const isPeak = (h >= 11 && h <= 13) || (h >= 18 && h <= 20);
-
-            const rand   = ((seed * (i + 7) * 1103515245) & 0x7fffffff) % 100 / 100;
-            const booked = isPeak
-                ? Math.floor(rand * TOTAL_TABLES * 0.9)   
-                : Math.floor(rand * TOTAL_TABLES * 0.5);
-
-            return {
-                ...slot,
-                tablesLeft: TOTAL_TABLES - booked,
-            };
-        });
-    }
-
+    const vnToday = Date.now() + 7 * 3600000;
+    dateInput.min = new Date(vnToday).toISOString().slice(0, 10);
+    dateInput.max = new Date(vnToday + 90 * 86400000).toISOString().slice(0, 10);
     if (!document.getElementById("slot-picker-css")) {
         const style = document.createElement("style");
         style.id = "slot-picker-css";
@@ -291,74 +236,80 @@
         document.head.appendChild(style);
     }
 
-    function renderSlots(dateStr) {
 
-        slotWrapper.innerHTML = `<div class="slot-loading">Đang kiểm tra bàn trống…</div>`;
-        slotHidden.value = "";
-
-        setTimeout(() => {
-            const todayStr   = new Date().toISOString().split("T")[0];
-            const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
-            const slots      = fakeFetchAvailability(dateStr);
-
-            slotWrapper.innerHTML = `
-                <div class="slot-legend">
-                    <span><i style="background:#2e8b57"></i> Còn nhiều bàn</span>
-                    <span><i style="background:#c0782a"></i> Sắp hết bàn (≤ 5)</span>
-                    <span><i style="background:#ccc"></i> Hết bàn / Đã qua</span>
-                </div>
-                <div class="slot-grid" id="slot-grid"></div>
-            `;
-
-            const grid = document.getElementById("slot-grid");
-
-            slots.forEach(slot => {
-                const [h, m]      = slot.value.split(":").map(Number);
-                const slotMinutes = h * 60 + m;
-                const isPast      = dateStr === todayStr && slotMinutes < nowMinutes + BUFFER_MIN;
-                const isFull      = slot.tablesLeft <= 0;
-
-                let status = "available";
-                if (isPast)                          status = "past";
-                else if (isFull)                     status = "full";
-                else if (slot.tablesLeft <= 5)       status = "limited";
-
-                let availText = "";
-                if (status === "past")      availText = "Đã qua";
-                else if (status === "full") availText = "Hết bàn";
-                else                        availText = `Còn ${slot.tablesLeft} bàn`;
-
-                const btn = document.createElement("button");
-                btn.type      = "button";
-                btn.className = `slot-btn ${status}`;
-                btn.dataset.value = slot.value;
-                btn.innerHTML = `
-                    <span class="slot-time">${slot.label}</span>
-                    <span class="slot-avail">${availText}</span>
-                `;
-
-                if (status === "available" || status === "limited") {
-                    btn.addEventListener("click", () => {
-                        grid.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("selected"));
-                        btn.classList.add("selected");
-                        slotHidden.value = slot.value; 
-                    });
-                }
-
-                grid.appendChild(btn);
-            });
-        }, 400);
+    let revision = 0;
+    function showHint(text) {
+        const hint = document.createElement("p");
+        hint.className = "slot-placeholder";
+        hint.setAttribute("role", "status");
+        hint.textContent = text;
+        slotWrapper.replaceChildren(hint);
     }
 
-
-    slotWrapper.innerHTML = `<div class="slot-placeholder">Vui lòng chọn ngày để xem khung giờ trống</div>`;
-
-    dateInput.addEventListener("change", () => {
-        if (dateInput.value) renderSlots(dateInput.value);
-        else slotWrapper.innerHTML = `<div class="slot-placeholder">Vui lòng chọn ngày để xem khung giờ trống</div>`;
-    });
+    async function refreshSlots() {
+        const current = ++revision;
+        slotHidden.value = "";
+        const date = dateInput.value;
+        const guests = guestsInput.value;
+        if (!date || !guests || !dateInput.validity.valid) {
+            showHint("Chọn ngày đến hợp lệ và số khách để xem giờ còn chỗ.");
+            return;
+        }
+        showHint("Đang kiểm tra bàn trống…");
+        try {
+            const query = new URLSearchParams({ date, guests });
+            const response = await fetch("/api/reservations/availability?" + query, {
+                cache: "no-store", signal: AbortSignal.timeout(15000)
+            });
+            if (!response.ok) throw new Error("AVAILABILITY_FAILED");
+            const { slots } = await response.json();
+            if (current !== revision) return;
+            const grid = document.createElement("div");
+            grid.className = "slot-grid";
+            for (const slot of slots) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.disabled = !slot.available;
+                const state = !slot.available ? "full" : slot.freeTables <= 5 ? "limited" : "available";
+                btn.className = "slot-btn " + state;
+                btn.setAttribute("aria-pressed", "false");
+                const time = document.createElement("span");
+                time.className = "slot-time";
+                time.textContent = slot.time;
+                const note = document.createElement("span");
+                note.className = "slot-avail";
+                note.textContent = slot.available ? `Còn ${slot.freeTables} bàn` : "Không thể chọn";
+                btn.append(time, note);
+                btn.addEventListener("click", () => {
+                    const previous = grid.querySelector(".selected");
+                    if (previous) {
+                        previous.classList.remove("selected");
+                        previous.setAttribute("aria-pressed", "false");
+                    }
+                    btn.classList.add("selected");
+                    btn.setAttribute("aria-pressed", "true");
+                    slotHidden.value = slot.time;
+                    const error = slotWrapper.parentElement.querySelector(".field-error");
+                    if (error) error.textContent = "";
+                });
+                grid.appendChild(btn);
+            }
+            slotWrapper.replaceChildren(grid);
+        } catch {
+            if (current !== revision) return;
+            showHint("Chưa tải được lịch bàn.");
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "slot-btn";
+            retry.textContent = "Tải lại lịch bàn";
+            retry.addEventListener("click", refreshSlots);
+            slotWrapper.appendChild(retry);
+        }
+    }
+    dateInput.addEventListener("change", refreshSlots);
+    guestsInput.addEventListener("change", refreshSlots);
+    refreshSlots();
 })();
-
 
 /* 7. Chỉ cho nhập số ở ô điện thoại */
 (function initPhoneInput() {
@@ -422,8 +373,9 @@
 
     const submitBtn = form.querySelector(".btn-send");
 
-    form.addEventListener("submit", e => {
+    form.addEventListener("submit", async e => {
         e.preventDefault();
+        if (submitBtn.disabled) return;
 
         let hasError = false;
         Object.entries(fields).forEach(([key, field]) => {
@@ -458,47 +410,50 @@
             return;
         }
 
-        submitBtn.disabled      = true;
-        submitBtn.textContent   = "Đang gửi…";
-        submitBtn.style.opacity = "0.75";
-        submitBtn.style.cursor  = "not-allowed";
+        const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value.trim()]));
+        data.guests = Number(data.guests);
+        data.time = slotHidden.value;
+        data.requests = document.getElementById("requests").value.trim();
 
-        setTimeout(() => showSuccess(form), 1400);
-    });
-
-    function showSuccess(formEl) {
-        if (!document.getElementById("reserve-keyframes")) {
-            const style = document.createElement("style");
-            style.id = "reserve-keyframes";
-            style.textContent = `
-                @keyframes fadeInUp {
-                    from { opacity: 0; transform: translateY(24px); }
-                    to   { opacity: 1; transform: translateY(0); }
-                }
-            `;
-            document.head.appendChild(style);
+        const status = document.getElementById("booking-status");
+        const submitLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang gửi…";
+        form.inert = true;
+        status.textContent = "";
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+                signal: AbortSignal.timeout(25000)
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                status.textContent = result.message || "Chưa gửi được yêu cầu.";
+                if (response.status === 409) fields.date.dispatchEvent(new Event("change"));
+                return;
+            }
+            if (response.status !== 201 || result.status !== "pending" || !result.id) throw new Error("INVALID_RECEIPT");
+            form.replaceChildren();
+            const heading = document.createElement("h3");
+            heading.className = "form-section-title";
+            heading.textContent = "Đã gửi yêu cầu đặt bàn";
+            heading.tabIndex = -1;
+            const receipt = document.createElement("p");
+            receipt.textContent = `Mã phiếu: ${result.id}. Phiếu đang chờ quản lý xác nhận.`;
+            const home = document.createElement("a");
+            home.href = "/";
+            home.textContent = "Về trang chủ Vị Quê";
+            form.append(heading, receipt, home);
+            form.inert = false;
+            heading.focus();
+        } catch {
+            status.textContent = "Chưa nhận được kết quả từ máy chủ. Vui lòng liên hệ nhà hàng để kiểm tra phiếu trước khi gửi lại.";
+        } finally {
+            form.inert = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitLabel;
         }
-
-        formEl.style.transition = "opacity 0.35s";
-        formEl.style.opacity    = "0";
-
-        setTimeout(() => {
-            formEl.innerHTML = `
-                <div style="text-align:center; padding:64px 40px; animation:fadeInUp 0.6s ease both;">
-                    <div style="width:72px; height:72px; border-radius:50%; background:#f5f0e8; border:2px solid #c89b6d; display:flex; align-items:center; justify-content:center; margin:0 auto 28px; font-size:32px; color:#c89b6d;">✓</div>
-                    <h3 style="font-family:'Dancing Script',cursive; font-size:36px; font-weight:700; color:#2c2c2c; margin-bottom:16px; letter-spacing:1px;">Yêu cầu đã được gửi!</h3>
-                    <p style="font-family:'Cormorant Garamond',serif; font-size:17px; color:#3a3a3a; line-height:1.9; max-width:480px; margin:0 auto 32px;">
-                        Cảm ơn bạn đã chọn Vị Quê. Chúng tôi sẽ xác nhận đặt bàn qua email trong vòng <strong>1 giờ</strong> — hoặc tối đa <strong>6 giờ làm việc</strong>.
-                    </p>
-                    <a href="index.html"
-                        style="display:inline-block; padding:13px 44px; border:1.5px solid #c89b6d; color:#c89b6d; font-family:'Cormorant Garamond',serif; font-size:14px; font-weight:700; letter-spacing:2px; text-transform:uppercase; text-decoration:none; transition:background 0.3s, color 0.3s;"
-                        onmouseover="this.style.background='#c89b6d';this.style.color='#fff'"
-                        onmouseout="this.style.background='transparent';this.style.color='#c89b6d'"
-                    >Quay về trang chủ</a>
-                </div>
-            `;
-            formEl.style.opacity = "1";
-            formEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 380);
-    }
+    });
 })();

@@ -51,9 +51,7 @@
       <div class="intro-text">
         <p>
           Vui lòng hoàn thành biểu mẫu dưới đây để yêu cầu đặt bàn.
-          Việc gửi biểu mẫu không xác nhận ngay lập tức bàn của bạn —
-          đội ngũ của chúng tôi sẽ gửi email xác nhận trong vòng một giờ
-          hoặc muộn nhất là sáu giờ làm việc.
+          Nhà hàng sẽ xem yêu cầu. Bàn được giữ khi quản lý xác nhận.
         </p>
         <p>
           Nếu bạn chưa nhận được phản hồi trong vòng 24 giờ,
@@ -77,7 +75,7 @@
       </div>
     </section>
 
-    <form class="booking-form" action="process-booking.php" method="POST">
+    <form class="booking-form" action="/api/reservations" method="POST">
 
       <div class="form-section">
         <div class="form-section-header">
@@ -147,17 +145,17 @@
         <div class="form-row form-row-3">
           <div class="form-group">
             <label for="name">Họ và tên <span class="req">*</span></label>
-            <input type="text" id="name" name="cus_name"
+            <input type="text" id="name" maxlength="100" name="cus_name"
               placeholder="Nguyễn Văn A" required />
           </div>
           <div class="form-group">
             <label for="phone">Số điện thoại <span class="req">*</span></label>
             <input type="tel" id="phone" name="cus_phone"
-              placeholder="0912 345 678" pattern="[0-9]{10}" required />
+              placeholder="0912 345 678" pattern="0[0-9]{9}" required />
           </div>
           <div class="form-group">
             <label for="email">Email <span class="req">*</span></label>
-            <input type="email" id="email" name="cus_email"
+            <input type="email" id="email" maxlength="254" name="cus_email"
               placeholder="email@example.com" required />
           </div>
         </div>
@@ -175,13 +173,14 @@
         </div>
 
         <div class="form-group">
-          <textarea id="requests" name="cus_requests" rows="4"
+          <textarea id="requests" maxlength="2000" name="cus_requests" rows="4"
             placeholder="Ví dụ: ghế trẻ em, bàn cạnh cửa sổ, dị ứng thực phẩm, dịp đặc biệt…"></textarea>
         </div>
       </div>
 
+      <p id="booking-status" role="status" aria-live="polite"></p>
       <div class="form-actions">
-        <p class="form-note">Chúng tôi sẽ xác nhận qua email trong vòng <strong>1 giờ</strong></p>
+        <p class="form-note">Bàn được giữ sau khi quản lý xác nhận yêu cầu.</p>
         <button type="submit" class="btn-send">Gửi yêu cầu đặt bàn</button>
       </div>
 
