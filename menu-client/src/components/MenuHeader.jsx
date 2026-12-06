@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { createPortal } from "react-dom"
 import { NavLink, useLocation } from "react-router-dom"
 import { useCart } from "../store/cartStore"
-import { useSession, refreshSession } from "../store/session"
+import { useSession } from "../store/session"
 import "../styles/menu-header.css"
 
 const pageTitle = path => {
@@ -17,32 +17,13 @@ export default function MenuHeader() {
   const { pathname } = useLocation()
   const account = useSession(state => state.account)
   const count = useCart(state => state.items.reduce((sum, line) => sum + line.quantity, 0))
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
 
   useEffect(() => {
     const title = pageTitle(pathname)
     document.title = `${title} | Vị Quê Restaurant`
     const heading = document.querySelector(".banner-menu-detail h2")
     if (heading) heading.textContent = title
-    setError("")
   }, [pathname])
-
-  async function logout() {
-    setBusy(true)
-    setError("")
-    try {
-      const response = await fetch("/api/auth/logout", { method: "POST" })
-      if (!response.ok) throw new Error("Chưa đăng xuất được. Vui lòng thử lại.")
-      useSession.setState({ account: null })
-      useCart.getState().applyServer({ items: [], draftId: null })
-      await refreshSession()
-    } catch (error) {
-      setError(error.message)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   return <>{createPortal(
     <header className="vq-header">
@@ -58,27 +39,22 @@ export default function MenuHeader() {
           <a className="vq-header__reserve" href="/reserve.html">Đặt Bàn</a>
         </nav>
       </div>
-      <div className="vq-header__tools">
+      {(account?.role === "admin" || !account) && <div className="vq-header__tools">
         {account?.role === "admin" && <nav className="vq-header__actions" aria-label="Quản lý nhà hàng">
           <a href="/admin">Tổng quan quản lý</a>
           <NavLink to="/quan-ly/thuc-don">Quản lý thực đơn</NavLink>
           <NavLink to="/quan-ly/pickup">Quản lý pickup</NavLink>
         </nav>}
-        <div className="vq-header__account">
-          {account ? <>
-            <span className="vq-header__greeting">Xin chào, {account.name}!</span>
-            <button type="button" disabled={busy} onClick={logout}>{busy ? "Đang đăng xuất…" : "Đăng xuất"}</button>
-          </> : <a href="/login.html">Đăng nhập</a>}
-        </div>
-      </div>
-      {error && <p className="vq-header__error" role="alert">{error}</p>}
+        {!account && <div className="vq-header__account"><a href="/login.html">Đăng nhập</a></div>}
+      </div>}
+
     </header>,
     document.getElementById("menu-header-root")
   )}
   {account?.role !== "admin" && createPortal(
     <nav className="vq-order-tools" aria-label="Giỏ hàng và đơn của bạn">
-      <NavLink to="/gio-hang">Giỏ hàng <span className="vq-header__count" aria-label={`${count} phần món`}>{count}</span></NavLink>
-      {account && <NavLink to="/lich-su">Lịch sử đơn</NavLink>}
+      <NavLink className="vq-order-tools__cart" to="/gio-hang">Giỏ hàng <span className="vq-header__count" aria-label={`${count} phần món`}>{count}</span></NavLink>
+      {account && <NavLink className="vq-order-tools__history" to="/lich-su">Lịch sử đơn</NavLink>}
     </nav>,
     document.getElementById("menu-tools-root")
   )}
