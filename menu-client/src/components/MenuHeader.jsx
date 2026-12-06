@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useLayoutEffect } from "react"
 import { createPortal } from "react-dom"
 import { NavLink, useLocation } from "react-router-dom"
 import { useCart } from "../store/cartStore"
@@ -17,6 +17,31 @@ export default function MenuHeader() {
   const { pathname } = useLocation()
   const account = useSession(state => state.account)
   const count = useCart(state => state.items.reduce((sum, line) => sum + line.quantity, 0))
+
+  useLayoutEffect(() => {
+    const root = document.getElementById("menu-header-root")
+    const header = root.querySelector(".vq-header")
+    const topBar = document.querySelector(".top-bar")
+
+    function positionHeader() {
+      const top = Math.max(0, topBar?.getBoundingClientRect().bottom ?? 0)
+      header.style.top = `${top}px`
+      root.style.height = `${header.getBoundingClientRect().height}px`
+    }
+
+    positionHeader()
+    const observer = new ResizeObserver(positionHeader)
+    observer.observe(header)
+    if (topBar) observer.observe(topBar)
+    window.addEventListener("scroll", positionHeader, { passive: true })
+    window.addEventListener("resize", positionHeader)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("scroll", positionHeader)
+      window.removeEventListener("resize", positionHeader)
+    }
+  }, [])
 
   useEffect(() => {
     const title = pageTitle(pathname)

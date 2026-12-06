@@ -1,7 +1,7 @@
 body.menu { padding-top: 0; }
 body.menu .top-bar { position: relative; }
-#menu-header-root { position: sticky; top: 0; z-index: 35; }
-.vq-header { color: var(--cream); background: var(--green-nav); box-shadow: 0 3px 16px #0002; }
+#menu-header-root { height: 77px; }
+.vq-header { position: fixed; top: 0; left: 0; right: 0; z-index: 35; color: var(--cream); background: var(--green-nav); box-shadow: 0 3px 16px #0002; }
 .vq-header__main, .vq-header__tools { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 5%; }
 .vq-header__main { border-bottom: 1px solid #ffffff26; }
 .vq-header__brand { display: flex; flex-shrink: 0; }
