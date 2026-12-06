@@ -118,3 +118,11 @@
   .site-layout.admin-workspace .modal { padding: 16px 10px; }
   .site-layout.admin-workspace .modal__box { padding: 20px; }
 }
+
+#reservation-list { display: grid; gap: 10px; }
+.reservation-card { padding: 14px 20px; background: var(--admin-paper); border: 1px solid var(--admin-line); border-radius: 16px; overflow-wrap: anywhere; }
+.reservation-card summary { cursor: pointer; color: var(--admin-green); font-size: 20px; font-weight: 700; }
+.reservation-card summary:focus-visible { outline: 3px solid #9b7045; outline-offset: 3px; }
+.reservation-card p { margin: 8px 0; line-height: 1.4; font-size: 18px; white-space: pre-line; }
+#reservation-more { margin-top: 12px; }
+#reservation-more[hidden] { display: none; }

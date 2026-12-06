@@ -10,6 +10,7 @@ const { Order } = require("./src/models/Order.js");
 const { startRequestMail } = require("./reservations/requestMail.cjs");
 const { initializeReservations } = require("./reservations/initialize.cjs");
 const session = require("express-session");
+const managerReservations = require("./routes/managerReservations.cjs");
 const { createReservationRouter } = require("./routes/reservations.cjs");
 const { createContactRouter } = require("./routes/contact.cjs");
 const { MongoStore } = require("connect-mongo");
@@ -53,6 +54,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", createPasswordResetRouter());
 app.use("/api/contact", createContactRouter());
 app.use("/api/reservations", createReservationRouter());
+app.use("/api/manager/reservations", requireAdmin, managerReservations);
 
 app.post("/api/auth/register", express.json(), async (req, res) => {
   const { name, email, password } = req.body ?? {};
