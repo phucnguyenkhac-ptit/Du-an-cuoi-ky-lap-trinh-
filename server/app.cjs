@@ -7,6 +7,7 @@ const { createPasswordResetRouter, AuthRateLimit } = require("./auth/passwordRes
 const { createMenuRouter } = require("./src/routes/menuItemRoutes.js");
 const { default: orderRouter } = require("./src/routes/orderRoutes.js");
 const { Order } = require("./src/models/Order.js");
+const { startRequestMail } = require("./reservations/requestMail.cjs");
 const { initializeReservations } = require("./reservations/initialize.cjs");
 const session = require("express-session");
 const { createReservationRouter } = require("./routes/reservations.cjs");
@@ -201,6 +202,7 @@ async function start() {
   console.log(`Đã sẵn sàng ${tables.total} bàn: 16 bàn 4 khách, 8 bàn 6 khách, 8 bàn 8 khách.`);
 
   app.listen(port, host, () => {
+    startRequestMail();
     console.log(`API đang chạy tại ${host}:${port}`);
   });
 }

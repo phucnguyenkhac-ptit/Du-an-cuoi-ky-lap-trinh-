@@ -15,6 +15,9 @@ const reservationSchema = new mongoose.Schema({
   status: { type: String, enum: ["pending", "confirmed", "rejected", "canceled"], default: "pending", required: true },
   tableIds: { type: [{ type: String, enum: TABLE_IDS }], default: [] },
   occupancyKeys: { type: [String], default: [], select: false },
+  ownerMailDueAt: Date,
+  ownerMailAttempts: Number,
+  ownerMailAcceptedAt: Date,
   confirmedAt: Date,
   confirmedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   rejectedAt: Date,
@@ -51,6 +54,7 @@ reservationSchema.pre("validate", function () {
 reservationSchema.index({ occupancyKeys: 1 }, {
   unique: true, partialFilterExpression: { status: "confirmed" }, name: "unique_confirmed_table_slot"
 });
+reservationSchema.index({ ownerMailDueAt: 1 }, { sparse: true });
 reservationSchema.index({ startAt: 1, status: 1 });
 reservationSchema.index({ status: 1, createdAt: -1 });
 

@@ -1,4 +1,5 @@
 const express = require("express");
+const { processRequestMail } = require("../reservations/requestMail.cjs");
 const RestaurantTable = require("../models/RestaurantTable.cjs");
 const { allow } = require("../services/requestLimit.cjs");
 const Reservation = require("../models/Reservation.cjs");
@@ -106,7 +107,9 @@ function createReservationRouter() {
       if (!slots.find(slot => slot.time === time)?.available) {
         return res.status(409).json({ message: "Khung giờ này hiện không thể đặt. Vui lòng chọn giờ khác." });
       }
+      reservation.ownerMailDueAt = new Date();
       await reservation.save();
+      void processRequestMail();
       return res.status(201).json({
         id: reservation.id, status: reservation.status,
         message: "Nhà hàng đã nhận phiếu đặt bàn và đang chờ quản lý xác nhận."
