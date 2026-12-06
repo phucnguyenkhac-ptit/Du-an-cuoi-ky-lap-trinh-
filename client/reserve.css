@@ -658,6 +658,6 @@ p {
     #back-to-top { bottom: 20px; right: 20px; }
 }
 .booking-form[hidden], #booking-access[hidden], #booking-access [hidden] { display: none; }
-#booking-access { max-width: 1100px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); background: var(--white); border-top: 3px solid var(--gold-btn); border-radius: 4px; box-shadow: var(--shadow-card); }
+#booking-access { text-align: center; max-width: 1100px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); background: var(--white); border-top: 3px solid var(--gold-btn); border-radius: 4px; box-shadow: var(--shadow-card); }
 #booking-access-message { margin: 12px 0; }
 #booking-login { display: inline-block; text-decoration: none; text-align: center; }
