@@ -1,0 +1,207 @@
+/* Style cho phần lưu giỏ, form đặt món và màn hình đặt thành công (Bước 14).
+   Dùng chung tiền tố pk- và nằm trong .site-layout như pickup.css. */
+
+/* ===== Thông báo ===== */
+.site-layout .pk-notice {
+    padding: 12px 16px;
+    margin: 16px 0 0;
+    border-left: 4px solid var(--gold-btn);
+    background: #fff;
+    font-size: 18px;
+}
+
+.site-layout .pk-notice--error { border-left-color: #b3261e; background: #fdecea; color: #7a1c15; }
+.site-layout .pk-notice--warn  { border-left-color: #b26a00; background: #fff4e0; color: #6b4000; }
+.site-layout .pk-notice--info  { border-left-color: var(--green-dark); background: #e9f3ee; color: #17402f; }
+
+.site-layout .pk-empty .pk-notice { text-align: left; margin-bottom: 24px; }
+
+/* Nút trông như đường link, dùng cho "Thử lại" */
+.site-layout .pk-link {
+    font: inherit;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Dòng trạng thái lưu giỏ */
+.site-layout .pk-sync {
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    text-align: right;
+}
+
+.site-layout .pk-sync--ok { color: var(--green-dark); }
+
+/* Món đã hết trong giỏ */
+.site-layout .pk-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.site-layout .pk-badge--out { background: #b3261e; color: #fff; }
+
+.site-layout .pk-row--out .pk-name a,
+.site-layout .pk-row--out .pk-num { color: var(--text-muted); text-decoration: line-through; }
+
+/* ===== Khối đặt món: form bên trái, tổng tiền bên phải ===== */
+.site-layout .pk-checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.site-layout .pk-checkout .pk-summary { margin: 0; max-width: none; }
+
+.site-layout .pk-checkout__form > .pk-notice { margin-top: 0; }
+
+.site-layout .pk-form {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.site-layout .pk-form h2 {
+    font-size: 32px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.site-layout .pk-form__who { color: var(--text-muted); margin-bottom: 16px; }
+
+.site-layout .pk-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.site-layout .pk-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+    font-weight: 700;
+}
+
+.site-layout .pk-field input,
+.site-layout .pk-field select,
+.site-layout .pk-field textarea {
+    font: inherit;
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--gold-btn);
+    border-radius: 0;
+    background: #fff;
+    color: var(--text-dark);
+}
+
+.site-layout .pk-field textarea { resize: vertical; }
+
+.site-layout .pk-field input:focus-visible,
+.site-layout .pk-field select:focus-visible,
+.site-layout .pk-field textarea:focus-visible {
+    outline: 3px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.site-layout .pk-form__hint {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 16px;
+}
+
+.site-layout .pk-form__pay {
+    margin-top: 18px;
+    font-size: 19px;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-form__submit {
+    width: 100%;
+    margin-top: 18px;
+    font-size: 18px;
+    padding: 14px 26px;
+}
+
+/* ===== Đặt món thành công ===== */
+.site-layout .pk-done {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-top: 4px solid var(--green-dark);
+}
+
+.site-layout .pk-done h2 {
+    font-size: 40px;
+    line-height: 1.2;
+    color: var(--green-dark);
+}
+
+.site-layout .pk-done__lead { margin-top: 8px; font-size: 19px; }
+
+.site-layout .pk-done__info { margin: 20px 0 0; }
+
+.site-layout .pk-done__info div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+.site-layout .pk-done__info dt { color: var(--text-muted); }
+
+.site-layout .pk-done__info dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-done__items {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+}
+
+.site-layout .pk-done__items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+    font-variant-numeric: lining-nums;
+}
+
+.site-layout .pk-done__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+    .site-layout .pk-checkout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .site-layout .pk-form__row { grid-template-columns: 1fr; gap: 0; }
+
+    .site-layout .pk-form,
+    .site-layout .pk-done { padding: 20px 16px; }
+}

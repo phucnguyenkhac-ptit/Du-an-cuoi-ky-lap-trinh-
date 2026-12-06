@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký tài khoản | Vị Quê Restaurant</title>
+  <link rel="icon" type="image/svg+xml" href="/images/logo-vi-que.svg">
+  <link rel="stylesheet" href="/index.css">
+  <link rel="stylesheet" href="/auth.css">
+  <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Playwrite+DK+Uloopet+Guides&family=Playwrite+IE:wght@100..400&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Dancing+Script:wght@400..700&family=Playwrite+DK+Uloopet+Guides&family=Playwrite+IE:wght@100..400&display=swap');
+    </style>
+</head>
+<body class="account-page">
+  <header class="auth-header">
+    <a href="/" aria-label="Trang chủ Vị Quê"><img src="/images/logo-vi-que.svg" alt="Vị Quê Restaurant"></a>
+    <a href="/">Về trang chủ</a>
+  </header>
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="auth-visual"><img src="/images/about1.jpg" alt="Không gian nhà hàng Vị Quê"></div>
+      <section class="auth-content" aria-labelledby="auth-title">
+        <h1 id="auth-title">Đăng ký tài khoản</h1>
+        <p class="auth-intro">Tạo tài khoản để tận hưởng các dịch vụ của chúng tôi.</p>
+        <form id="register-form">
+        <div class="auth-field">
+          <label for="name">Họ và tên</label>
+          
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required>
+          
+        </div>
+        <div class="auth-field">
+          <label for="email">Email</label>
+          
+          <input id="email" name="email" type="email" autocomplete="email"  required>
+          
+        </div>
+        <div class="auth-field">
+          <label for="password">Mật khẩu</label>
+          <div class="auth-password">
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="128" aria-describedby="password-help" required>
+          <button class="auth-toggle" type="button" aria-controls="password" aria-pressed="false">Hiện</button></div>
+        </div>
+        <p id="password-help" class="auth-hint">Mật khẩu có từ 15 đến 128 ký tự.</p>
+        <div class="auth-field">
+          <label for="confirm-password">Nhập lại mật khẩu</label>
+          <div class="auth-password">
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
+          <button class="auth-toggle" type="button" aria-controls="confirm-password" aria-pressed="false">Hiện</button></div>
+        </div>
+          <button class="auth-submit" type="submit">Tạo tài khoản</button>
+        </form>
+        <p id="message" class="auth-message" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="auth-switch">Đã có tài khoản? <a href="/login.html">Đăng nhập</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class ="footer">
+        <div class="footer-top">
+            <div class="footer-contact">
+                <p><strong>Hotline:</strong> <a href="tel:+84896415313" aria-label="Gọi Vị Quê qua số 0896 415 313" class="contact-button">0896 415 313</a></p>
+                <p>Email: <a href="mailto:khacphuc1406@gmail.com" class="contact-button">khacphuc1406@gmail.com</a></p>
+            </div>
+
+            <div class="footer-hour">
+                <p><strong>Opening Hours</strong></p>
+                <p>10:30am - 10pm, Monday - Sunday</p>
+            </div>
+
+            <div class="footer-address">
+                <p><strong>Address</strong></p>
+                <p>Hang Trong, Hoan Kiem, Ha Noi, Viet Nam</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="footer-middle">
+            <div class="copyright">
+                <p>&copy; 2026 Vị Quê Restaurant </p>
+            </div>
+
+            <div class="social-media">
+                <a href="https://www.facebook.com/share/18QTEhTKpm/" target="_blank">Facebook</a>
+                <a href="https://www.instagram.com/kh.phuc/" target="_blank">Instagram</a>
+                <a href="https://www.tiktok.com/@khacphuc_03?lang=vi-VN" target="_blank">Tiktok</a>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="footer-bottom">
+            <h4>CÔNG TY CỔ PHẦN HA NOI CHEF</h4>
+            <ul class="plus-list">
+                <li>Địa chỉ văn phòng: Số 1, Phố Hàng Trống, Quận Hoàn Kiếm, Hà Nội</li>
+                <li>Số Giấy CNĐKDN: 0110694907, đăng ký lần đầu ngày 23/04/2023. Nơi cấp: Sở Kế hoạch và Đầu tư Thành phố Hà Nội - Phòng Đăng ký Kinh doanh</li>
+                <li>
+                    <strong>Thông tin liên hệ:</strong><br>
+                    <strong>Điện Thoại</strong>
+                    <a href="tel:+84896415313" aria-label="Gọi Vị Quê qua số 0896 415 313" class="contact-button">0896 415 313</a><br>
+                    <strong>Email</strong>
+                    <a href="mailto:khacphuc1406@gmail.com" class="contact-button">khacphuc1406@gmail.com</a>
+                </li>
+            </ul>
+    </footer>
+  <script src="/auth-ui.js"></script>
+  <script>
+
+    const form = document.getElementById("register-form");
+    const message = document.getElementById("message");
+    const button = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      message.dataset.state = "loading";
+      button.disabled = true;
+      message.textContent = "Đang đăng ký…";
+
+      try {
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: form.elements.namedItem("name").value.trim(),
+            email: form.elements.namedItem("email").value.trim(),
+            password: form.elements.namedItem("password").value
+          })
+        });
+
+        const data = await response.json();
+        message.dataset.state = response.ok ? "success" : "error";
+        message.textContent = data.message || "Chưa xử lý được yêu cầu đăng ký.";
+
+        if (response.ok) {
+          form.reset();
+        }
+      } catch {
+        message.dataset.state = "error";
+        message.textContent = "Chưa kết nối được máy chủ. Vui lòng thử lại.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  
+  </script>
+</body>
+</html>
