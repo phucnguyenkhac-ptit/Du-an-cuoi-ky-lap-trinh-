@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import SiteLayout from "../components/SiteLayout.jsx"
+import AdminLayout from "../components/AdminLayout.jsx"
 import OrderTimes from "../components/OrderTimes.jsx"
 import { orderApi } from "../api/orderApi.js"
 import { useSession } from "../store/session.js"
@@ -40,7 +40,7 @@ function ManagerOrderCard({ order, busy, onAction }) {
             <span className="pk-order__clock">{timeFormat.format(new Date(order.pickupAt))}</span>
             Đơn {orderCode(order._id)}
           </h3>
-          <p className="pk-order__time">Điện thoại khách: {order.phone}</p>
+          <p className="pk-order__time">Điện thoại khách: <a href={`tel:${order.phone}`}>{order.phone}</a></p>
         </div>
         <span className={`pk-status pk-status--${order.status}`}>{STATUS_LABELS[order.status] ?? order.status}</span>
       </header>
@@ -171,6 +171,8 @@ function ManagerBoard() {
         ))}
       </div>
 
+      <p className="admin-note">Số liệu tính theo ngày hẹn nhận. Giờ hiển thị theo giờ Việt Nam. Nhấn Tải lại để xem cập nhật mới nhất.</p>
+      {loading && orders.length > 0 && <p className="admin-note" role="status">Đang cập nhật danh sách…</p>}
       {notice && (
         <p className={`pk-notice ${notice.type === "ok" ? "pk-notice--info" : "pk-notice--error"}`}
            role={notice.type === "ok" ? "status" : "alert"}>
@@ -190,9 +192,9 @@ function ManagerBoard() {
           {statusFilter ? `Không có đơn "${STATUS_LABELS[statusFilter]}" hẹn nhận trong ngày này.` : "Không có đơn nào hẹn nhận trong ngày này."}
         </p>
       ) : (
-        <div className="pk-orders">
+        <div className={`pk-orders${loading ? " admin-loading" : ""}`} aria-busy={loading}>
           {orders.map(order => (
-            <ManagerOrderCard key={order._id} order={order} busy={busyId === order._id} onAction={changeStatus} />
+            <ManagerOrderCard key={order._id} order={order} busy={busyId !== null || loading} onAction={changeStatus} />
           ))}
         </div>
       )}
@@ -205,7 +207,7 @@ export default function ManagerPickupPage() {
   const account = useSession(state => state.account)
 
   return (
-    <SiteLayout title="Quản lý pickup">
+    <AdminLayout title="Quản lý pickup" description="Theo dõi đơn theo ngày hẹn và cập nhật từng bước chuẩn bị cho khách.">
       <section className="pk-section">
         <h2>Đơn pickup theo ngày hẹn</h2>
         {account?.role === "admin" ? (
@@ -216,6 +218,6 @@ export default function ManagerPickupPage() {
           </p>
         )}
       </section>
-    </SiteLayout>
+    </AdminLayout>
   )
 }

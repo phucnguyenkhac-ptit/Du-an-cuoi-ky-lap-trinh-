@@ -1,61 +1,69 @@
 <!DOCTYPE html>
 <html lang="vi">
-<link rel="stylesheet" href="/index.css">
-
-<style>
-  body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .admin-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 5%;
-    background: var(--green-nav);
-    color: var(--cream);
-  }
-
-  .admin-header a {
-    color: inherit;
-  }
-
-  .admin-header img {
-    display: block;
-    width: auto;
-    height: 52px;
-  }
-
-  .admin-main {
-    flex: 1;
-    padding: 40px 5%;
-    color: var(--green-dark);
-  }
-</style>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản lý | Vị Quê Restaurant</title>
+  <link rel="icon" type="image/svg+xml" href="/images/logo-vi-que.svg">
+  <link rel="stylesheet" href="/index.css">
+  <link rel="stylesheet" href="/admin.css">
+  <style>@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Playwrite+DK+Uloopet+Guides&family=Playwrite+IE:wght@100..400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Dancing+Script:wght@400..700&family=Playwrite+DK+Uloopet+Guides&family=Playwrite+IE:wght@100..400&display=swap');</style>
 </head>
-
-<body>
-    <header class="admin-header">
-        <a href="/" aria-label="Trang chủ Vị Quê">
-            <img src="/images/logo-vi-que.svg" alt="Vị Quê Restaurant">
-        </a>
-        <a href="/">Về trang chủ Vị Quê</a>
-    </header>
-
+<body class="admin-page">
+  <header class="admin-brandbar">
+    <a href="/admin" class="admin-brand" aria-label="Tổng quan quản lý Vị Quê">
+      <img src="/images/logo-vi-que.svg" alt="Vị Quê Restaurant">
+      <span>Không gian quản lý</span>
+    </a>
+    <a class="admin-home" href="/">Về trang chủ</a>
+  </header>
   <main class="admin-main">
-    <h1>Quản lý nhà hàng Vị Quê</h1>
-    <p id="admin-greeting" role="status">Đang tải thông tin tài khoản…</p>
-    <p><a href="/quan-ly/thuc-don">Quản lý thực đơn</a></p>
-    <p><a href="/quan-ly/pickup">Quản lý đơn pickup</a></p>
+    <section class="admin-welcome" aria-labelledby="admin-title">
+      <div>
+        <p class="admin-eyebrow">Vị Quê Restaurant</p>
+        <h1 id="admin-title">Quản lý nhà hàng</h1>
+        <p class="admin-intro">Chăm chút thực đơn, theo dõi và xử lý đơn pickup mỗi ngày.</p>
+      </div>
+      <p id="admin-greeting" class="admin-greeting" role="status">Đang tải thông tin tài khoản…</p>
+    </section>
+    <nav class="admin-nav" aria-label="Quản lý nhà hàng">
+      <a href="/admin" aria-current="page">Tổng quan quản lý</a>
+      <a href="/quan-ly/thuc-don">Quản lý thực đơn</a>
+      <a href="/quan-ly/pickup">Quản lý pickup</a>
+    </nav>
+    <section class="admin-section" aria-labelledby="today-title">
+      <div class="admin-section-head">
+        <div><h2 id="today-title">Pickup hôm nay</h2><p id="admin-date" class="admin-date">Theo ngày hẹn nhận · Giờ Việt Nam</p></div>
+        <button id="admin-reload" class="admin-button admin-button--outline" type="button">Tải lại số liệu</button>
+      </div>
+      <dl class="admin-stats">
+        <div class="admin-stat"><dt>Tổng đơn hẹn nhận</dt><dd data-admin-count="total">—</dd></div>
+        <div class="admin-stat"><dt>Chờ xác nhận</dt><dd data-admin-count="pending">—</dd></div>
+        <div class="admin-stat"><dt>Đang chuẩn bị / chờ nhận</dt><dd data-admin-count="processing">—</dd></div>
+        <div class="admin-stat"><dt>Đã hoàn thành</dt><dd data-admin-count="completed">—</dd></div>
+      </dl>
+      <p id="admin-feedback" class="admin-note" role="status" aria-live="polite">Đang tải số liệu…</p>
+    </section>
+    <section class="admin-section" aria-labelledby="modules-title">
+      <h2 id="modules-title">Công việc quản lý</h2>
+      <div class="admin-modules">
+        <article class="admin-module">
+          <span class="admin-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span>
+          <h3>Quản lý thực đơn</h3>
+          <p>Tìm món, cập nhật thông tin và điều chỉnh tình trạng bán trên thực đơn.</p>
+          <a href="/quan-ly/thuc-don" class="admin-button">Mở quản lý thực đơn <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="admin-module">
+          <span class="admin-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7zM8 8V6a4 4 0 0 1 8 0v2M9 13l2 2 4-4"/></svg></span>
+          <h3>Quản lý pickup</h3>
+          <p>Lọc đơn theo ngày hẹn, xem chi tiết và cập nhật tiến độ chuẩn bị cho khách.</p>
+          <a href="/quan-ly/pickup" class="admin-button">Mở quản lý pickup <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
   </main>
-  <footer class ="footer">
+    <footer class ="footer">
         <div class="footer-top">
             <div class="footer-contact">
                 <p><strong>Hotline:</strong> <a href="tel:+84896415313" aria-label="Gọi Vị Quê qua số 0896 415 313" class="contact-button">0896 415 313</a></p>
@@ -103,30 +111,6 @@
                 </li>
             </ul>
     </footer>
-    <script>
-        async function showAdminGreeting() {
-            const greeting = document.getElementById("admin-greeting");
-
-            try {
-                const response = await fetch("/api/auth/me");
-
-                if (response.status === 401) {
-                    window.location.replace("/login.html");
-                    return;
-                }
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const { user } = await response.json();
-            greeting.textContent = `Xin chào, ${user.name}!`;
-          } catch {
-            greeting.textContent = "Chưa tải được tên tài khoản. Vui lòng tải lại trang.";
-          }
-        }
-
-        showAdminGreeting();
-    </script>
+  <script src="/admin.js"></script>
 </body>
 </html>
