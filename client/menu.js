@@ -6,33 +6,29 @@
     const topBar = document.querySelector(".top-bar");
     if (!navbar) return;
 
-    const TOP_BAR_H = topBar ? topBar.offsetHeight : 40;
-
-    if (topBar) {
-        topBar.style.transition = "transform 0.35s ease";
-    }
-
     function onScroll() {
-        const scrolled = window.scrollY > TOP_BAR_H;
+        const scrolled = window.scrollY > 80;
 
         if (scrolled) {
-            if (topBar) topBar.style.transform = "translateY(-100%)";
-
-            navbar.style.top                  = "0";
-            navbar.style.background           = "rgba(10,30,22,0.93)";
-            navbar.style.backdropFilter       = "blur(12px)";
+            navbar.style.position        = "fixed";
+            navbar.style.top             = "0";
+            navbar.style.background      = "rgba(10,30,22,0.93)";
+            navbar.style.backdropFilter  = "blur(12px)";
             navbar.style.webkitBackdropFilter = "blur(12px)";
-            navbar.style.boxShadow            = "0 4px 28px rgba(0,0,0,0.35)";
-            navbar.style.height               = "62px";
+            navbar.style.boxShadow       = "0 4px 28px rgba(0,0,0,0.35)";
+            navbar.style.height          = "62px";
+            if (topBar) {
+                topBar.style.position = "fixed";
+                topBar.style.top      = "0";
+            }
         } else {
-            if (topBar) topBar.style.transform = "translateY(0)";
-
-            navbar.style.top                  = TOP_BAR_H + "px";
-            navbar.style.background           = "transparent";
-            navbar.style.backdropFilter       = "none";
-            navbar.style.webkitBackdropFilter = "none";
-            navbar.style.boxShadow            = "none";
-            navbar.style.height               = "70px";
+            navbar.style.position    = "absolute";
+            navbar.style.top         = "40px";
+            navbar.style.background  = "transparent";
+            navbar.style.backdropFilter = "none";
+            navbar.style.boxShadow   = "none";
+            navbar.style.height      = "70px";
+            if (topBar) topBar.style.position = "absolute";
         }
     }
 

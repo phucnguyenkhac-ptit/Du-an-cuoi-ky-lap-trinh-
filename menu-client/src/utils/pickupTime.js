@@ -51,3 +51,15 @@ export const formatPickupAt = iso => pickupFormat.format(new Date(iso))
 
 // Mã đơn ngắn để khách đọc cho nhân viên: 6 ký tự cuối của _id
 export const orderCode = id => `#${String(id).slice(-6).toUpperCase()}`
+
+const orderTimeFormat = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  day: "2-digit", month: "2-digit", year: "numeric",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+})
+
+export function formatOrderTime(value) {
+  if (!value) return "Chưa có dữ liệu"
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? "Chưa có dữ liệu" : orderTimeFormat.format(date)
+}

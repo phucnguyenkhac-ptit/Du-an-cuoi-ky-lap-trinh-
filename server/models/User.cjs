@@ -20,6 +20,10 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false
     },
+    authVersion: { type: Number, default: 0, select: false },
+    resetTokenHash: { type: String, select: false },
+    resetExpiresAt: { type: Date, select: false },
+    resetRequestedAt: { type: Date, select: false },
     role: {
       type: String,
       enum: ["customer", "admin"],
