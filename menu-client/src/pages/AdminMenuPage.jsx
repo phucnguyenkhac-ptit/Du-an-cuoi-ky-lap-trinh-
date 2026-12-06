@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import AdminLayout from "../components/AdminLayout"
 import MenuForm from "../components/MenuForm"
 import { menuApi } from "../api/menuApi"
 import { formatPrice } from "../utils/formatPrice"
@@ -83,21 +84,22 @@ export default function AdminMenuPage() {
   }
 
   return (
-    <main className="menu-page admin">
-      <header className="menu-page__head">
-        <a href="/admin">← Về trang quản lý</a>
-        <h1>Quản lý thực đơn</h1>
-      </header>
+    <AdminLayout title="Quản lý thực đơn" description="Cập nhật món ăn, giá bán và tình trạng phục vụ trong cùng một nơi.">
+      <div className="admin-menu">
 
       <div className="admin__bar">
+        <label className="admin-search">Tìm món ăn
         <input
           type="search" className="menu-search" placeholder="Tìm món theo tên..."
           value={query} onChange={e => setQuery(e.target.value)} aria-label="Tìm món"
-        />
+        /></label>
+        <div className="admin__bar-actions">
+        <button type="button" className="btn" onClick={load} disabled={loading}>Tải lại</button>
         <button type="button" className="btn btn--primary"
                 onClick={() => { setServerErrors([]); setEditing(null) }}>
           + Thêm món
         </button>
+        </div>
       </div>
 
       {notice && (
@@ -108,7 +110,7 @@ export default function AdminMenuPage() {
       )}
 
       {editing !== undefined && (
-        <div className="modal" role="dialog" aria-modal="true">
+        <div className="modal" role="dialog" aria-modal="true" aria-label={editing ? "Sửa món ăn" : "Thêm món mới"}>
           <div className="modal__box">
             <MenuForm
               key={editing?._id ?? "new"}
@@ -122,12 +124,13 @@ export default function AdminMenuPage() {
         </div>
       )}
 
-      {loading && <p className="state">Đang tải...</p>}
+      {!loading && !error && <p className="admin-results" role="status">Hiển thị {filtered.length} / {items.length} món · Vuốt ngang bảng trên màn hình nhỏ để xem thao tác.</p>}
+      {loading && <p className="state" role="status">Đang tải thực đơn…</p>}
       {error && <p className="state state--error" role="alert">{error}</p>}
       {!loading && !error && filtered.length === 0 && <p className="state">Không có món nào.</p>}
 
       {!loading && !error && filtered.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Danh sách món ăn và thao tác" tabIndex={0}>
           <table className="admin-table">
             <thead>
               <tr>
@@ -140,13 +143,13 @@ export default function AdminMenuPage() {
                   <td><img src={item.imageUrl} alt="" className="thumb" /></td>
                   <td>{item.name}</td>
                   <td>{categoryLabel(item.category)}</td>
-                  <td>{formatPrice(item.price)}</td>
+                  <td className="admin-price">{formatPrice(item.price)}</td>
                   <td>
                     {!item.visible && <span className="badge badge--hidden">Đang ẩn</span>}{" "}
                     {!item.available && <span className="badge badge--soldout badge--inline">Hết món</span>}
                     {item.visible && item.available && <span className="badge badge--ok">Đang bán</span>}
                   </td>
-                  <td className="actions">
+                  <td className="actions"><div className="admin-actions" role="group" aria-label={`Thao tác với món ${item.name}`}>
                     <button type="button" className="btn btn--sm" onClick={() => { setServerErrors([]); setEditing(item) }}>Sửa</button>
                     <button type="button" className="btn btn--sm" onClick={() => toggle(item, "visible")}>
                       {item.visible ? "Ẩn" : "Hiện"}
@@ -155,13 +158,15 @@ export default function AdminMenuPage() {
                       {item.available ? "Báo hết" : "Còn món"}
                     </button>
                     <button type="button" className="btn btn--sm btn--danger" onClick={() => handleDelete(item)}>Xóa</button>
-                  </td>
+                  </div></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-    </main>
+      </div>
+    </AdminLayout>
   )
 }
+
