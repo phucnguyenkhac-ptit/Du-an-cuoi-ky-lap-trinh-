@@ -70,6 +70,11 @@ const presentOrder = order => ({
   userId: String(order.userId),
   status: order.status,
   pickupAt: order.pickupAt,
+  submittedAt: order.submittedAt ?? null,
+  preparingAt: order.preparingAt ?? null,
+  readyAt: order.readyAt ?? null,
+  completedAt: order.completedAt ?? null,
+  canceledAt: order.canceledAt ?? null,
   phone: order.phone,
   note: order.note ?? "",
   total: order.total,
@@ -189,7 +194,7 @@ export const submitDraft = async (req, res) => {
   // nên hai lần gửi cùng lúc chỉ có một lần thành công.
   const order = await Order.findOneAndUpdate(
     { _id: draft._id, userId: req.user._id, status: "draft", __v: draft.__v },
-    { $set: { items, pickupAt, phone, note, total, status: "pending" }, $inc: { __v: 1 } },
+    { $set: { items, pickupAt, phone, note, total, status: "pending" }, $currentDate: { submittedAt: true }, $inc: { __v: 1 } },
     { returnDocument: "after", runValidators: true }
   )
   if (!order) throw new ApiError(409, "DRAFT_CHANGED", "Giỏ đã thay đổi. Hãy tải lại đơn.")
@@ -209,7 +214,7 @@ export const cancelMyOrder = async (req, res) => {
   checkId(req.params.id)
   const order = await Order.findOneAndUpdate(
     { _id: req.params.id, userId: req.user._id, status: "pending" },   // đúng chủ và còn chờ xác nhận
-    { $set: { status: "canceled" }, $inc: { __v: 1 } },
+    { $set: { status: "canceled" }, $currentDate: { canceledAt: true }, $inc: { __v: 1 } },
     { returnDocument: "after", runValidators: true }
   )
   if (!order) {
@@ -233,6 +238,13 @@ const NEXT_STATUSES = {
   ready:     ["completed", "canceled"],
   completed: [],
   canceled:  []
+}
+
+const statusTimeField = {
+  preparing: "preparingAt",
+  ready: "readyAt",
+  completed: "completedAt",
+  canceled: "canceledAt"
 }
 
 // 8. GET /manager/orders?date=YYYY-MM-DD&status=... : đơn đã gửi, lọc theo ngày hẹn và trạng thái
@@ -267,7 +279,7 @@ export const updateOrderStatus = async (req, res) => {
   // thì lệnh này không khớp đơn nào, nên hai người thao tác cùng lúc không ghi đè lên nhau.
   const order = await Order.findOneAndUpdate(
     { _id: req.params.id, status: { $in: allowedFrom } },
-    { $set: { status: next }, $inc: { __v: 1 } },
+    { $set: { status: next }, $currentDate: { [statusTimeField[next]]: true }, $inc: { __v: 1 } },
     { returnDocument: "after", runValidators: true }
   )
   if (!order) {
