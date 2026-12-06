@@ -135,10 +135,11 @@
         passwordInput.value = "";
         form.hidden = true;
         message.dataset.state = "success";
-        message.textContent = `Xin chào, ${data.user.name}! Đang chuyển về trang chủ…`;
+        const returnToBooking = new URLSearchParams(window.location.search).get("next") === "reserve";
+        message.textContent = `Xin chào, ${data.user.name}! ${returnToBooking ? "Đang mở phiếu đặt bàn…" : "Đang chuyển về trang chủ…"}`;
 
         window.setTimeout(() => {
-          window.location.replace("/");
+          window.location.replace(returnToBooking ? "/reserve.html" : "/");
         }, 500);
       } catch {
         message.dataset.state = "error";
