@@ -1,15 +1,10 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const argon2 = require("argon2");
 const { randomBytes, createHash } = require("node:crypto");
 const User = require("../models/User.cjs");
 
-const rateSchema = new mongoose.Schema({
-  _id: String,
-  count: { type: Number, default: 0 },
-  expiresAt: { type: Date, expires: 0 }
-}, { collection: "auth_rate_limits", versionKey: false });
-const AuthRateLimit = mongoose.model("AuthRateLimit", rateSchema);
+const { AuthRateLimit, allow } = require("../services/requestLimit.cjs");
+const { getMailConfig, sendMail } = require("../services/mailer.cjs");
 const digest = value => createHash("sha256").update(value).digest("hex");
 const genericMessage = "Nếu email đã được đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu. Vui lòng kiểm tra cả thư rác; chỉ liên kết mới nhất có hiệu lực.";
 const invalidMessage = "Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng. Vui lòng yêu cầu liên kết mới.";
@@ -21,41 +16,7 @@ function mailConfig() {
       (origin.protocol !== "https:" && !(process.env.RENDER !== "true" && local && origin.protocol === "http:"))) {
     throw new Error("INVALID_APP_URL");
   }
-  if (!process.env.BREVO_API_KEY || !process.env.MAIL_FROM_EMAIL) throw new Error("MAIL_NOT_CONFIGURED");
-  return {
-    origin: origin.origin,
-    key: process.env.BREVO_API_KEY,
-    sender: { email: process.env.MAIL_FROM_EMAIL, name: process.env.MAIL_FROM_NAME || "Vị Quê Restaurant" }
-  };
-}
-
-async function sendMail(config, email, subject, text) {
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": config.key, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ sender: config.sender, to: [{ email }], subject, textContent: text }),
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) throw new Error(`BREVO_HTTP_${response.status}`);
-  // Consume the response without logging links, tokens, or API credentials.
-  await response.text();
-}
-
-async function allow(scope, value, limit, windowMs) {
-  const now = Date.now();
-  const bucket = Math.floor(now / windowMs);
-  const id = `${scope}:${digest(value)}:${bucket}`;
-  let counter;
-  try {
-    counter = await AuthRateLimit.findOneAndUpdate({ _id: id }, {
-      $inc: { count: 1 },
-      $setOnInsert: { expiresAt: new Date((bucket + 1) * windowMs) }
-    }, { upsert: true, new: true });
-  } catch (error) {
-    if (error.code !== 11000) throw error;
-    counter = await AuthRateLimit.findOneAndUpdate({ _id: id }, { $inc: { count: 1 } }, { new: true });
-  }
-  return counter && counter.count <= limit;
+  return { origin: origin.origin, ...getMailConfig() };
 }
 
 async function issueReset(email, config) {
@@ -160,3 +121,4 @@ function createPasswordResetRouter() {
 }
 
 module.exports = { createPasswordResetRouter, AuthRateLimit };
+

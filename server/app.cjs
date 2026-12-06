@@ -8,6 +8,7 @@ const { createMenuRouter } = require("./src/routes/menuItemRoutes.js");
 const { default: orderRouter } = require("./src/routes/orderRoutes.js");
 const { Order } = require("./src/models/Order.js");
 const session = require("express-session");
+const { createContactRouter } = require("./routes/contact.cjs");
 const { MongoStore } = require("connect-mongo");
 
 const fs = require("node:fs");
@@ -47,6 +48,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 app.use("/api/auth", createPasswordResetRouter());
+app.use("/api/contact", createContactRouter());
 
 app.post("/api/auth/register", express.json(), async (req, res) => {
   const { name, email, password } = req.body ?? {};
@@ -235,4 +237,5 @@ async function requireAdmin(req, res, next) {
 app.get("/api/admin/health", requireAdmin, (req, res) => {
   res.json({ message: "Bạn có quyền truy cập khu vực quản lý." });
 });
+
 

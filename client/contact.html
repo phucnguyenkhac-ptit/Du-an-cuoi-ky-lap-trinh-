@@ -72,25 +72,27 @@
 
         <div class="box big">
             <h2>Gửi tin nhắn cho chúng tôi</h2>
-            <form>
+            <form id="contact-form" action="/api/contact" method="POST" aria-describedby="contact-feedback">
                 <div class="form-row">
                     <div class="form-group">
                         <label for="name">Họ và tên</label>
-                        <input type="text" id="name" name="name" placeholder="Nguyễn Văn A">
+                        <input type="text" id="name" name="name" autocomplete="name" maxlength="100" required placeholder="Nguyễn Văn A">
                     </div>
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" placeholder="example@email.com">
+                        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required placeholder="example@email.com">
                     </div>
                 </div>
 
                 <label for="subject">Tiêu đề</label>
-                <input type="text" id="subject" name="subject" placeholder="Chủ đề tin nhắn">
+                <input type="text" id="subject" name="subject" maxlength="150" required placeholder="Chủ đề tin nhắn">
 
                 <label for="message">Nội dung (không bắt buộc)</label>
-                <textarea id="message" name="message" placeholder="Nhập nội dung tại đây..."></textarea>
+                <textarea id="message" name="message" maxlength="5000" rows="5" placeholder="Nhập nội dung tại đây..."></textarea>
 
+                <p class="contact-form-hint">Họ tên, email và tiêu đề là bắt buộc. Nội dung bổ sung tối đa 5.000 ký tự. Nhà hàng sẽ dùng email bạn nhập để phản hồi.</p>
                 <button type="submit" class="submit-button">Gửi tin nhắn</button>
+                <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
             </form>
         </div>
 
