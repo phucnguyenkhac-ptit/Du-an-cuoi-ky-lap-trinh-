@@ -11,7 +11,7 @@ const pageSize = 15;
 router.get("/", async (req, res) => {
   const before = req.query.before;
   const { status = "pending" } = req.query;
-  if (!["pending", "confirmed"].includes(status)) {
+  if (!["pending", "confirmed", "canceled"].includes(status)) {
     return res.status(400).json({ message: "Trạng thái phiếu không hợp lệ." });
   }
   const filter = { status };
@@ -23,7 +23,7 @@ router.get("/", async (req, res) => {
   }
   try {
     const rows = await Reservation.find(filter)
-      .select("name phone email guests requests startAt endAt createdAt status confirmedAt tableIds")
+      .select("name phone email guests requests startAt endAt createdAt status confirmedAt canceledAt tableIds")
       .sort({ _id: -1 }).limit(pageSize + 1).lean();
     const data = rows.slice(0, pageSize);
     const next = rows.length > pageSize ? data[data.length - 1]._id : null;
@@ -75,6 +75,29 @@ router.patch("/:id/confirm", async (req, res) => {
   } catch (error) {
     console.error("Chưa xác nhận được phiếu đặt bàn:", error.name);
     return res.status(500).json({ message: "Chưa xác định được kết quả xác nhận. Vui lòng tải lại phiếu để kiểm tra." });
+  }
+});
+
+router.patch("/:id/cancel", async (req, res) => {
+  const id = req.params.id;
+  if (!/^[a-f0-9]{24}$/i.test(id)) return res.status(400).json({ message: "Mã phiếu không hợp lệ." });
+
+  try {
+    const now = new Date();
+    const canceled = await Reservation.findOneAndUpdate(
+      { _id: id, status: "confirmed", startAt: { $gt: now } },
+      { $set: { status: "canceled", canceledBy: req.session.userId, canceledAt: now, occupancyKeys: [] } },
+      { new: true, runValidators: true }
+    ).select("status tableIds").lean();
+    if (canceled) return res.json(canceled);
+
+    const existing = await Reservation.findById(id).select("status tableIds").lean();
+    if (!existing) return res.status(404).json({ message: "Không tìm thấy phiếu đặt bàn." });
+    if (existing.status === "canceled") return res.json(existing);
+    return res.status(409).json({ message: "Chỉ có thể hủy phiếu đã xác nhận trước giờ khách đến." });
+  } catch (error) {
+    console.error("Chưa hủy được phiếu đặt bàn:", error.name);
+    return res.status(500).json({ message: "Chưa xác định được kết quả hủy. Vui lòng tải lại phiếu để kiểm tra." });
   }
 });
 

@@ -64,44 +64,52 @@
         `Giữ đến: ${vnTime.format(new Date(row.endAt))} (giờ Việt Nam)`,
         `Xác nhận lúc: ${vnTime.format(new Date(row.confirmedAt))} (giờ Việt Nam)`);
     }
+    if (row.status === "canceled") {
+      lines.push(`Bàn đã giải phóng: ${row.tableIds.join(", ")}`,
+        `Hủy lúc: ${vnTime.format(new Date(row.canceledAt))} (giờ Việt Nam)`);
+    }
     for (const line of lines) {
       const p = document.createElement("p");
       p.textContent = line;
       card.appendChild(p);
     }
-    if (row.status !== "pending") return card;
-    const confirm = document.createElement("button");
-    confirm.type = "button";
-    confirm.className = "admin-button";
-    confirm.textContent = "Xác nhận và giữ bàn";
+    const cancel = row.status === "confirmed";
+    if (row.status !== "pending" && !(cancel && new Date(row.startAt).getTime() > Date.now())) return card;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "admin-button";
+    button.textContent = cancel ? "Hủy phiếu và giải phóng bàn" : "Xác nhận và giữ bàn";
     const message = document.createElement("p");
     message.setAttribute("role", "status");
-    confirm.addEventListener("click", async () => {
-      if (confirm.disabled) return;
-      confirm.disabled = true;
-      message.textContent = "Đang kiểm tra bàn trống…";
+    button.addEventListener("click", async () => {
+      if (button.disabled) return;
+      if (cancel && !window.confirm(`Hủy phiếu của ${row.name} lúc ${vnTime.format(new Date(row.startAt))} và giải phóng bàn ${row.tableIds.join(", ")}?`)) return;
+      button.disabled = true;
+      message.textContent = cancel ? "Đang hủy phiếu…" : "Đang kiểm tra bàn trống…";
       try {
-        const response = await fetch(`/api/manager/reservations/${row._id}/confirm`, { method: "PATCH" });
+        const response = await fetch(`/api/manager/reservations/${row._id}/${cancel ? "cancel" : "confirm"}`, { method: "PATCH" });
         if (response.status === 401 || response.status === 403) {
           window.location.replace(response.status === 401 ? "/login.html" : "/");
           return;
         }
         const result = await response.json();
         if (!response.ok) {
-          message.textContent = result.message || "Chưa xác nhận được phiếu.";
+          message.textContent = result.message || "Chưa cập nhật được phiếu.";
           return;
         }
         card.remove();
         const receipt = document.getElementById("reservation-confirmation");
-        receipt.textContent = `Đã xác nhận phiếu ${row._id} cho ${row.name}. Bàn đã giữ: ${result.tableIds.join(", ")}.`;
+        receipt.textContent = cancel
+          ? `Đã hủy phiếu ${row._id}. Bàn đã giải phóng: ${result.tableIds.join(", ")}.`
+          : `Đã xác nhận phiếu ${row._id} cho ${row.name}. Bàn đã giữ: ${result.tableIds.join(", ")}.`;
         await loadReservations();
       } catch {
         message.textContent = "Chưa nhận được kết quả. Vui lòng tải lại phiếu để kiểm tra.";
       } finally {
-        confirm.disabled = false;
+        button.disabled = false;
       }
     });
-    card.append(confirm, message);
+    card.append(button, message);
     return card;
   }
 
